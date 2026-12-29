@@ -1,7 +1,7 @@
-import { LandingPage } from './pages/LandingPage'
+import { Landing } from './landing/Landing'
 
 function App() {
-  return <LandingPage />
+  return <Landing />
 }
 
 export default App
