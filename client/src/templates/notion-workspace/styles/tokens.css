@@ -1,0 +1,69 @@
+.slt-page {
+  --slt-bg: #ffffff;
+  --slt-paper: #f7f6f3;
+  --slt-paper-hover: #efefeb;
+  --slt-ink: #191918;
+  --slt-muted: #5d5b56;
+  --slt-dim: #8c8982;
+  --slt-line: #e9e7e2;
+  --slt-line-strong: #d5d2cb;
+  --slt-blue: #2383e2;
+  --slt-blue-soft: #eef5fc;
+
+  --slt-shadow-sm:
+    0 1px 2px rgba(25, 25, 24, 0.04),
+    0 2px 6px rgba(25, 25, 24, 0.04);
+  --slt-shadow-md:
+    0 4px 12px rgba(25, 25, 24, 0.05),
+    0 12px 32px rgba(25, 25, 24, 0.07);
+  --slt-shadow-lg:
+    0 12px 28px rgba(25, 25, 24, 0.06),
+    0 28px 64px rgba(25, 25, 24, 0.11);
+
+  --slt-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --slt-font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --slt-radius-sm: 8px;
+  --slt-radius-md: 12px;
+  --slt-radius-lg: 18px;
+  --slt-radius-pill: 999px;
+
+  container-type: inline-size;
+  background: var(--slt-bg);
+  color: var(--slt-ink);
+  font-family: var(--slt-font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  min-height: 100svh;
+  width: 100%;
+}
+
+.slt-page *,
+.slt-page *::before,
+.slt-page *::after {
+  box-sizing: border-box;
+}
+
+.slt-page button,
+.slt-page input {
+  font-family: inherit;
+}
+
+.slt-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.slt-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

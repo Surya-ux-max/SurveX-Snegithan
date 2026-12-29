@@ -1,0 +1,19 @@
+/* Minimal global reset so the Slate Workspace template fills the viewport cleanly */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #191918;
+  scroll-behavior: smooth;
+}
+
+#root {
+  min-height: 100svh;
+}
