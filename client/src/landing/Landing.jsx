@@ -7,66 +7,33 @@ import { skyAudio } from '../shared/skyAudio'
 import { CloudReveal } from './CloudReveal'
 import './Landing.css'
 
-const INTRO_DURATION_MS = 3300
-const EXIT_DURATION_MS = 620
-
-function getInitialPhase() {
-  if (
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return 'ready'
-  }
-  return 'intro'
-}
+const EXIT_DURATION_MS = 480
 
 export function Landing() {
   const navigate = useNavigate()
-  const [phase, setPhase] = useState(getInitialPhase) // 'intro' | 'ready' | 'leaving'
+  const [leaving, setLeaving] = useState(false)
   const [ripple, setRipple] = useState(null)
   const heroRef = useRef(null)
-  const introTimerRef = useRef(null)
   const exitTimerRef = useRef(null)
 
   useEffect(() => {
     document.title = 'Welcome Boss · Snegithan'
-  }, [])
-
-  useEffect(() => {
-    if (phase !== 'intro') return undefined
-
-    introTimerRef.current = window.setTimeout(() => {
-      setPhase('ready')
-    }, INTRO_DURATION_MS)
-
     return () => {
-      if (introTimerRef.current) window.clearTimeout(introTimerRef.current)
-    }
-  }, [phase])
-
-  useEffect(() => {
-    return () => {
-      if (introTimerRef.current) window.clearTimeout(introTimerRef.current)
       if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current)
     }
   }, [])
 
-  const skipIntro = () => {
-    if (introTimerRef.current) window.clearTimeout(introTimerRef.current)
-    setPhase('ready')
-  }
-
   const triggerEnter = (clientX, clientY) => {
-    if (phase === 'leaving') return
+    if (leaving) return
 
     const x = typeof clientX === 'number' ? clientX : window.innerWidth / 2
     const y = typeof clientY === 'number' ? clientY : window.innerHeight / 2
 
-    setRipple({ x, y, id: Date.now() })
-    setPhase('leaving')
     skyAudio.unlockOnGesture()
     skyAudio.playEnterChime()
+
+    setRipple({ x, y, id: Date.now() })
+    setLeaving(true)
 
     exitTimerRef.current = window.setTimeout(() => {
       navigate('/dashboard/scheduler')
@@ -77,76 +44,57 @@ export function Landing() {
     if (!heroRef.current || event.pointerType !== 'mouse') return
     const nx = (event.clientX / window.innerWidth - 0.5) * 2
     const ny = (event.clientY / window.innerHeight - 0.5) * 2
-    heroRef.current.style.setProperty('--px', `${(nx * -10).toFixed(1)}px`)
-    heroRef.current.style.setProperty('--py', `${(ny * -7).toFixed(1)}px`)
+    heroRef.current.style.setProperty('--px', `${(nx * -8).toFixed(1)}px`)
+    heroRef.current.style.setProperty('--py', `${(ny * -5).toFixed(1)}px`)
   }
 
   const handlePointerDown = (event) => {
-    skyAudio.unlockOnGesture()
-    if (phase === 'intro') {
-      skipIntro()
-      return
-    }
     triggerEnter(event.clientX, event.clientY)
   }
 
   const handleKeyDown = (event) => {
-    if (event.key === 'Escape' && phase === 'intro') {
-      event.preventDefault()
-      skipIntro()
-      return
-    }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      skyAudio.unlockOnGesture()
-      if (phase === 'intro') {
-        skipIntro()
-      } else {
-        triggerEnter()
-      }
+      triggerEnter()
     }
   }
 
   return (
     <main
       ref={heroRef}
-      className={`lnd-hero lnd-hero--${phase}`}
+      className={`lnd-hero${leaving ? ' is-leaving' : ''}`}
       role="button"
       tabIndex={0}
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
-      aria-label={
-        phase === 'intro'
-          ? 'Opening animation playing — tap or press Enter to skip'
-          : 'Tap anywhere to enter Snegithan Dashboard'
-      }
+      aria-label="Tap anywhere to enter Snegithan Dashboard"
     >
       <CloudBackground intensity="hero" />
       <SoundToggle className="snd-toggle--floating" />
 
       <section className="lnd-hero-content" aria-labelledby="landing-title">
-        <div className="lnd-eyebrow lnd-stagger lnd-stagger--1">
+        <div className="lnd-eyebrow">
           <span className="lnd-eyebrow-dot" aria-hidden="true" />
           <span>Your agent is onboarded</span>
         </div>
 
         <h1 id="landing-title" className="lnd-title">
-          <span className="lnd-word lnd-word--1">Welcome</span>{' '}
-          <span className="lnd-title-accent lnd-word lnd-word--2">
+          Welcome{' '}
+          <span className="lnd-title-accent">
             Boss
             <UnderlineSvg className="lnd-underline-svg" />
           </span>
-          <span className="lnd-word lnd-word--3">.</span>
+          .
         </h1>
 
-        <p className="lnd-subtitle lnd-stagger lnd-stagger--2">
-          Snegithan is ready to manage your knowledge, listen to your commands, and
-          keep Boss&apos;s Calendar live.
+        <p className="lnd-subtitle">
+          Snegithan is ready to keep your knowledge structured and Boss&apos;s
+          Calendar live.
         </p>
       </section>
 
-      <CloudReveal phase={phase} />
+      <CloudReveal phase={leaving ? 'leaving' : 'enter'} />
 
       <div className="lnd-exit-veil" aria-hidden="true" />
 
@@ -162,9 +110,7 @@ export function Landing() {
       <div className="lnd-bottom-cue" aria-hidden="true">
         <span className="lnd-touch-hint">
           <span className="lnd-touch-ring" />
-          <span>
-            {phase === 'intro' ? 'Tap anywhere to skip' : 'Tap anywhere to enter'}
-          </span>
+          <span>Tap anywhere to enter</span>
         </span>
       </div>
     </main>
