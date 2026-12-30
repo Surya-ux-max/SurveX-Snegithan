@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -50,15 +50,21 @@ export function BossCalendarView({
   year,
   monthIndex,
   onChangeMonth,
+  onJumpToMonth,
   events,
   selectedDateKey,
   onSelectDateKey,
+  onDeleteEvent,
   lastAiUpdate,
   onDismissToast,
   onSubmitCommand,
   busy,
 }) {
   const [followUp, setFollowUp] = useState('')
+
+  useEffect(() => {
+    document.title = "Boss's Calendar · Snegithan"
+  }, [])
 
   const cells = useMemo(() => buildMonthGrid(year, monthIndex), [year, monthIndex])
 
@@ -93,6 +99,13 @@ export function BossCalendarView({
         </div>
 
         <div className="cal-nav-controls">
+          <button
+            type="button"
+            className="cal-today-btn"
+            onClick={() => onJumpToMonth(2027, 0)}
+          >
+            Jan 2027
+          </button>
           <button
             type="button"
             className="cal-ctrl-btn"
@@ -141,27 +154,33 @@ export function BossCalendarView({
 
       <div className="cal-board">
         <div className="cal-weekdays" aria-hidden="true">
-          {WEEKDAYS.map((dayName) => (
-            <div key={dayName} className="cal-weekday">
+          {WEEKDAYS.map((dayName, idx) => (
+            <div
+              key={dayName}
+              className={`cal-weekday${idx === 0 || idx === 6 ? ' is-weekend' : ''}`}
+            >
               {dayName}
             </div>
           ))}
         </div>
 
         <div className="cal-grid">
-          {cells.map((cell) => {
+          {cells.map((cell, idx) => {
             const key = toDateKey(cell.year, cell.monthIndex, cell.day)
             const dayEvents = eventsByDate[key] || []
             const isAiUpdated = lastAiUpdate && lastAiUpdate.dateKey === key
             const isSelected = selectedDateKey === key
+            const isWeekend = idx % 7 === 0 || idx % 7 === 6
 
             return (
               <button
                 key={key}
                 type="button"
                 className={`cal-cell${cell.outside ? ' is-outside' : ''}${
-                  isSelected ? ' is-selected' : ''
-                }${isAiUpdated ? ' is-ai-updated' : ''}`}
+                  isWeekend ? ' is-weekend' : ''
+                }${isSelected ? ' is-selected' : ''}${
+                  isAiUpdated ? ' is-ai-updated' : ''
+                }`}
                 onClick={() => onSelectDateKey(key)}
                 aria-label={`${formatReadableDate(
                   cell.year,
@@ -178,7 +197,10 @@ export function BossCalendarView({
                         lastAiUpdate && lastAiUpdate.id === ev.id ? ' is-ai-new' : ''
                       }`}
                     >
-                      {ev.title}
+                      {ev.source === 'ai' ? (
+                        <SparkleIcon size={10} className="cal-pill-spark" />
+                      ) : null}
+                      <span className="cal-pill-text">{ev.title}</span>
                     </span>
                   ))}
                 </div>
@@ -193,15 +215,29 @@ export function BossCalendarView({
           <div className="cal-inspector-date">{selectedLabel}</div>
           <div className="cal-inspector-list">
             {selectedEvents.length === 0 ? (
-              <span>No events scheduled on this day yet.</span>
+              <span className="cal-empty">No events scheduled on this day yet.</span>
             ) : (
               selectedEvents.map((ev) => (
                 <div key={ev.id} className="cal-inspector-item">
-                  <span>{ev.title}</span>
-                  <span className="cal-inspector-time">
-                    {ev.source === 'ai' ? 'AI · ' : ''}
-                    {ev.time}
-                  </span>
+                  <div className="cal-inspector-meta">
+                    <span className={`cal-inspector-dot cal-dot--${ev.tone}`} />
+                    <span className="cal-inspector-name">{ev.title}</span>
+                  </div>
+                  <div className="cal-inspector-actions">
+                    <span className="cal-inspector-time">
+                      {ev.source === 'ai' ? 'AI · ' : ''}
+                      {ev.time}
+                    </span>
+                    <button
+                      type="button"
+                      className="cal-del-btn"
+                      onClick={() => onDeleteEvent(ev.id)}
+                      aria-label={`Remove ${ev.title}`}
+                      title="Remove event"
+                    >
+                      <CloseIcon size={13} />
+                    </button>
+                  </div>
                 </div>
               ))
             )}

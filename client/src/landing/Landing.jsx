@@ -5,8 +5,8 @@ import { UnderlineSvg } from '../shared/BrandIcons'
 import { CloudReveal } from './CloudReveal'
 import './Landing.css'
 
-const INTRO_DURATION_MS = 2850
-const EXIT_DURATION_MS = 520
+const INTRO_DURATION_MS = 2900
+const EXIT_DURATION_MS = 620
 
 function getInitialPhase() {
   if (
@@ -25,6 +25,10 @@ export function Landing() {
   const [ripple, setRipple] = useState(null)
   const introTimerRef = useRef(null)
   const exitTimerRef = useRef(null)
+
+  useEffect(() => {
+    document.title = 'Welcome Boss · Snegithan'
+  }, [])
 
   useEffect(() => {
     if (phase !== 'intro') return undefined
@@ -97,41 +101,36 @@ export function Landing() {
       onKeyDown={handleKeyDown}
       aria-label={
         phase === 'intro'
-          ? 'Cloud intro playing — tap or press Enter to skip'
+          ? 'Opening animation playing — tap or press Enter to skip'
           : 'Tap anywhere to enter Snegithan Dashboard'
       }
     >
       <CloudBackground intensity="hero" />
 
       <section className="lnd-hero-content" aria-labelledby="landing-title">
-        <div className="lnd-eyebrow">
+        <div className="lnd-eyebrow lnd-stagger lnd-stagger--1">
           <span className="lnd-eyebrow-dot" aria-hidden="true" />
           <span>Your agent is onboarded</span>
         </div>
 
         <h1 id="landing-title" className="lnd-title">
-          Welcome{' '}
-          <span className="lnd-title-accent">
+          <span className="lnd-word lnd-word--1">Welcome</span>{' '}
+          <span className="lnd-title-accent lnd-word lnd-word--2">
             Boss
             <UnderlineSvg className="lnd-underline-svg" />
           </span>
-          .
+          <span className="lnd-word lnd-word--3">.</span>
         </h1>
 
-        <p className="lnd-subtitle">
-          Snegithan is ready in Slate Workspace — turning your team&apos;s knowledge
-          into structured context and live schedule updates.
+        <p className="lnd-subtitle lnd-stagger lnd-stagger--2">
+          Snegithan is ready to manage your knowledge, listen to your commands, and
+          keep Boss&apos;s Calendar live.
         </p>
       </section>
 
       <CloudReveal phase={phase} />
 
-      <span className="lnd-touch-hint" aria-hidden="true">
-        <span className="lnd-touch-ring" />
-        <span>
-          {phase === 'intro' ? 'Tap anywhere to skip' : 'Tap anywhere to enter'}
-        </span>
-      </span>
+      <div className="lnd-exit-veil" aria-hidden="true" />
 
       {ripple ? (
         <span
@@ -141,6 +140,15 @@ export function Landing() {
           aria-hidden="true"
         />
       ) : null}
+
+      <div className="lnd-bottom-cue" aria-hidden="true">
+        <span className="lnd-touch-hint">
+          <span className="lnd-touch-ring" />
+          <span>
+            {phase === 'intro' ? 'Tap anywhere to skip' : 'Tap anywhere to enter'}
+          </span>
+        </span>
+      </div>
     </main>
   )
 }

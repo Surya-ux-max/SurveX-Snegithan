@@ -27,6 +27,18 @@
   color: var(--d-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  animation: dash-arrive 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dash-arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
 }
 
 .dash-shell *,

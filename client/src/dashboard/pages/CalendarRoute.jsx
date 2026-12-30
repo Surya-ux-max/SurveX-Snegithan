@@ -6,9 +6,11 @@ export function CalendarRoute() {
     calYear,
     calMonth,
     handleChangeMonth,
+    jumpToMonth,
     events,
     selectedDateKey,
     setSelectedDateKey,
+    deleteEvent,
     lastAiUpdate,
     dismissToast,
     runAiFlow,
@@ -20,9 +22,11 @@ export function CalendarRoute() {
       year={calYear}
       monthIndex={calMonth}
       onChangeMonth={handleChangeMonth}
+      onJumpToMonth={jumpToMonth}
       events={events}
       selectedDateKey={selectedDateKey}
       onSelectDateKey={setSelectedDateKey}
+      onDeleteEvent={deleteEvent}
       lastAiUpdate={lastAiUpdate}
       onDismissToast={dismissToast}
       onSubmitCommand={runAiFlow}

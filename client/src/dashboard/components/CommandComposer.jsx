@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { MicIcon, SendIcon, StopIcon } from '../../shared/BrandIcons'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CalendarIcon, MicIcon, SendIcon, SparkleIcon, StopIcon } from '../../shared/BrandIcons'
+import { parseCalendarRequest } from '../utils/calendarParser'
 
 function getSpeechRecognitionCtor() {
   if (typeof window === 'undefined') return null
@@ -24,11 +25,20 @@ export function CommandComposer({
         try {
           recognitionRef.current.stop()
         } catch {
-          // Ignore stop errors during unmount
+          // Ignore unmount stop errors
         }
       }
     }
   }, [])
+
+  // Live intent preview while typing or speaking
+  const liveIntent = useMemo(() => {
+    const trimmed = value.trim()
+    if (trimmed.length < 6) return null
+    const parsed = parseCalendarRequest(trimmed, 2027)
+    if (!parsed || !parsed.matchedDate) return null
+    return parsed
+  }, [value])
 
   const stopListening = () => {
     if (recognitionRef.current) {
@@ -52,9 +62,7 @@ export function CommandComposer({
 
     const SpeechCtor = getSpeechRecognitionCtor()
     if (!SpeechCtor) {
-      // Friendly fallback so users on browsers without SpeechRecognition can still demo voice input
-      const demo = 'Update January 2 as a review day.'
-      onChange(demo)
+      onChange('Update January 2 as a review day.')
       setVoiceError('Live mic unavailable in this browser — sample voice prompt loaded.')
       return
     }
@@ -66,9 +74,7 @@ export function CommandComposer({
 
     let finalTranscript = ''
 
-    recognition.onstart = () => {
-      setListening(true)
-    }
+    recognition.onstart = () => setListening(true)
 
     recognition.onresult = (event) => {
       let interim = ''
@@ -92,9 +98,7 @@ export function CommandComposer({
       }
     }
 
-    recognition.onend = () => {
-      setListening(false)
-    }
+    recognition.onend = () => setListening(false)
 
     recognitionRef.current = recognition
     try {
@@ -160,7 +164,24 @@ export function CommandComposer({
         </div>
       </form>
 
-      {!compact || listening || voiceError ? (
+      {/* Live AI Intent Preview Pill */}
+      {liveIntent ? (
+        <div className="cmp-intent-pill" role="status" aria-live="polite">
+          <SparkleIcon size={13} />
+          <span>Detected:</span>
+          <strong>
+            {liveIntent.action === 'remove' ? 'Clear' : 'Mark'} {liveIntent.readableDate}
+          </strong>
+          {liveIntent.action !== 'remove' ? (
+            <>
+              <span>→</span>
+              <span className="cmp-intent-tag">{liveIntent.title}</span>
+            </>
+          ) : null}
+          <CalendarIcon size={12} style={{ marginLeft: 'auto', opacity: 0.7 }} />
+          <span>Boss&apos;s Calendar</span>
+        </div>
+      ) : !compact || listening || voiceError ? (
         <div className="cmp-mode-hint">
           {listening ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -175,7 +196,7 @@ export function CommandComposer({
           ) : voiceError ? (
             <span className="cmp-error">{voiceError}</span>
           ) : (
-            <span>Use text or voice input — AI routes straight to Boss&apos;s Calendar.</span>
+            <span>Text or voice input · AI routes directly to Boss&apos;s Calendar.</span>
           )}
         </div>
       ) : null}

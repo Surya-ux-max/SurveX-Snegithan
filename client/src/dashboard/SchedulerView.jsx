@@ -1,14 +1,34 @@
-import { SparkleIcon, UnderlineSvg } from '../shared/BrandIcons'
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CalendarIcon, ChevronRightIcon, SparkleIcon, UnderlineSvg } from '../shared/BrandIcons'
 import { CommandComposer } from './components/CommandComposer'
 import { SAMPLE_PROMPTS } from './utils/initialEvents'
+import { formatReadableDate } from './utils/calendarParser'
 
-export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
+export function SchedulerView({
+  inputValue,
+  onInputChange,
+  onSubmit,
+  busy,
+  events,
+}) {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    document.title = 'Snegithan · Scheduler'
+  }, [])
+
+  // Surface the next upcoming event as a live frosted context bar
+  const nextEvent = [...events]
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+    .find((ev) => ev.dateKey >= '2027-01-01') || events[0]
+
   return (
     <section className="sch-view" aria-labelledby="snegithan-heading">
       <div className="sch-hero">
         <div className="sch-eyebrow">
           <SparkleIcon size={14} />
-          <span>AI Scheduler · Ready for Boss</span>
+          <span>AI Scheduler · Synced live</span>
         </div>
 
         <h1 id="snegithan-heading" className="sch-title">
@@ -19,21 +39,9 @@ export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
         </h1>
 
         <p className="sch-subtitle">
-          Speak or type a scheduling instruction — Snegithan understands it, transitions
-          live, and updates Boss&apos;s Calendar automatically.
+          Type or speak any schedule change — Snegithan reads your intent, opens
+          Boss&apos;s Calendar, and updates it live.
         </p>
-      </div>
-
-      {/* Echoing the sketch's subtle AI response preview card */}
-      <div className="sch-hint-lines" aria-hidden="true">
-        <div className="sch-hint-row">
-          <SparkleIcon size={13} />
-          <span className="sch-hint-bar sch-hint-bar--lg" />
-        </div>
-        <div className="sch-hint-row">
-          <span style={{ width: 13 }} />
-          <span className="sch-hint-bar sch-hint-bar--md" />
-        </div>
       </div>
 
       <CommandComposer
@@ -52,10 +60,28 @@ export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
             disabled={busy}
             onClick={() => onSubmit(prompt)}
           >
-            {prompt}
+            <CalendarIcon size={13} />
+            <span>{prompt}</span>
           </button>
         ))}
       </div>
+
+      {nextEvent ? (
+        <button
+          type="button"
+          className="sch-context-strip"
+          onClick={() => navigate('/dashboard/calendar')}
+        >
+          <span className="sch-context-badge">Next up</span>
+          <span className="sch-context-title">{nextEvent.title}</span>
+          <span className="sch-context-date">
+            {formatReadableDate(nextEvent.year, nextEvent.monthIndex, nextEvent.day)}
+            {' · '}
+            {nextEvent.time}
+          </span>
+          <ChevronRightIcon size={15} className="sch-context-arrow" />
+        </button>
+      ) : null}
     </section>
   )
 }

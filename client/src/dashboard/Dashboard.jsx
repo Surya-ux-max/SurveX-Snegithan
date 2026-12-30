@@ -107,6 +107,15 @@ export function Dashboard() {
     setCalMonth(next.getMonth())
   }
 
+  const jumpToMonth = (year, month) => {
+    setCalYear(year)
+    setCalMonth(month)
+  }
+
+  const deleteEvent = (eventId) => {
+    setEvents((prev) => prev.filter((ev) => ev.id !== eventId))
+  }
+
   const outletContext = {
     promptInput,
     setPromptInput,
@@ -115,9 +124,11 @@ export function Dashboard() {
     calYear,
     calMonth,
     handleChangeMonth,
+    jumpToMonth,
     events,
     selectedDateKey,
     setSelectedDateKey,
+    deleteEvent,
     lastAiUpdate,
     dismissToast: () => setLastAiUpdate(null),
   }
