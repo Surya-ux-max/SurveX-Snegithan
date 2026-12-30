@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { SnegithanMark } from '../shared/BrandIcons'
 import { SoundToggle } from '../shared/SoundToggle'
@@ -15,8 +15,6 @@ import './styles/calendar.css'
 
 export function Dashboard() {
   const navigate = useNavigate()
-  const location = useLocation()
-  const isCalendarRoute = location.pathname.includes('/calendar')
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -147,10 +145,6 @@ export function Dashboard() {
         }}
         history={history}
         onSelectHistory={(item) => {
-          if (item.id === 'hist-1') {
-            navigate('/dashboard/calendar')
-            return
-          }
           setPromptInput(item.prompt)
           navigate('/dashboard/scheduler')
         }}
@@ -168,25 +162,13 @@ export function Dashboard() {
               type="button"
               className="dash-menu-s-btn"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open Snegithan menu"
+              aria-label="Open menu"
             >
               <SnegithanMark size={34} />
             </button>
-
-            <span className="dash-view-pill">
-              <span className="dash-live-dot" aria-hidden="true" />
-              <span>{isCalendarRoute ? "Boss's Calendar" : 'Snegithan'}</span>
-            </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="dash-topbar-status">
-              {processing
-                ? 'Processing request…'
-                : `${events.length} scheduled · Agent live`}
-            </span>
-            <SoundToggle />
-          </div>
+          <SoundToggle />
         </header>
 
         <main className="dash-workspace">

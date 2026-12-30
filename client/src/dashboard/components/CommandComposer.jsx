@@ -11,7 +11,7 @@ export function CommandComposer({
   value,
   onChange,
   onSubmit,
-  placeholder = 'Ask Snegithan — e.g. "Update January 2 as a review day."',
+  placeholder = 'Type or speak a schedule update…',
   disabled = false,
   compact = false,
 }) {
@@ -164,11 +164,9 @@ export function CommandComposer({
         </div>
       </form>
 
-      {/* Live AI Intent Preview Pill */}
       {liveIntent ? (
         <div className="cmp-intent-pill" role="status" aria-live="polite">
           <SparkleIcon size={13} />
-          <span>Detected:</span>
           <strong>
             {liveIntent.action === 'remove' ? 'Clear' : 'Mark'} {liveIntent.readableDate}
           </strong>
@@ -181,7 +179,7 @@ export function CommandComposer({
           <CalendarIcon size={12} style={{ marginLeft: 'auto', opacity: 0.7 }} />
           <span>Boss&apos;s Calendar</span>
         </div>
-      ) : !compact || listening || voiceError ? (
+      ) : listening || voiceError ? (
         <div className="cmp-mode-hint">
           {listening ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -191,12 +189,10 @@ export function CommandComposer({
                 <span />
                 <span />
               </span>
-              <span>Listening… speak clearly, then hit send.</span>
+              <span>Listening…</span>
             </span>
-          ) : voiceError ? (
-            <span className="cmp-error">{voiceError}</span>
           ) : (
-            <span>Text or voice input · AI routes directly to Boss&apos;s Calendar.</span>
+            <span className="cmp-error">{voiceError}</span>
           )}
         </div>
       ) : null}

@@ -95,7 +95,6 @@ export function BossCalendarView({
       <div className="cal-header-card">
         <div className="cal-title-block">
           <h1 id="boss-calendar-heading">Boss&apos;s Calendar</h1>
-          <p>Live schedule synced with Snegithan AI.</p>
         </div>
 
         <div className="cal-nav-controls">

@@ -2,8 +2,7 @@ import { useOutletContext } from 'react-router-dom'
 import { SchedulerView } from '../SchedulerView'
 
 export function SchedulerRoute() {
-  const { promptInput, setPromptInput, runAiFlow, processing, events } =
-    useOutletContext()
+  const { promptInput, setPromptInput, runAiFlow, processing } = useOutletContext()
 
   return (
     <SchedulerView
@@ -11,7 +10,6 @@ export function SchedulerRoute() {
       onInputChange={setPromptInput}
       onSubmit={runAiFlow}
       busy={processing}
-      events={events}
     />
   )
 }

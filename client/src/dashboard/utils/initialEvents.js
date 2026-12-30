@@ -74,10 +74,4 @@ export const SAMPLE_PROMPTS = [
   'Mark Jan 15 as focus day',
 ]
 
-export const INITIAL_HISTORY = [
-  {
-    id: 'hist-1',
-    prompt: 'Agent onboarded & synced with Boss’s Calendar',
-    dateLabel: 'Today',
-  },
-]
+export const INITIAL_HISTORY = []

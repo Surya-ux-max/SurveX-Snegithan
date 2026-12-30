@@ -118,7 +118,7 @@ export function Sidebar({
           </NavLink>
         </nav>
 
-        {showLabels ? (
+        {showLabels && history.length > 0 ? (
           <div className="dash-history-section">
             <div className="dash-history-label">Recent</div>
             {history.map((item) => (
@@ -136,6 +136,8 @@ export function Sidebar({
               </button>
             ))}
           </div>
+        ) : showLabels ? (
+          <div style={{ flex: 1 }} />
         ) : null}
 
         <div className="dash-sidebar-foot">
@@ -143,10 +145,10 @@ export function Sidebar({
             to="/"
             onClick={onCloseMobile}
             className="dash-nav-item"
-            title="Welcome Home"
+            title="Home"
           >
             <HomeIcon size={17} />
-            {showLabels ? <span>Welcome Home</span> : null}
+            {showLabels ? <span>Home</span> : null}
           </NavLink>
         </div>
       </aside>
