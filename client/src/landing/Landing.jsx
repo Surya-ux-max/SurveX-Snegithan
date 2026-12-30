@@ -7,11 +7,22 @@ import { skyAudio } from '../shared/skyAudio'
 import { CloudReveal } from './CloudReveal'
 import './Landing.css'
 
-const EXIT_DURATION_MS = 480
+const EXIT_DURATION_MS = 520
+
+function getInitialPhase() {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 'ready'
+  }
+  return 'intro'
+}
 
 export function Landing() {
   const navigate = useNavigate()
-  const [leaving, setLeaving] = useState(false)
+  const [phase, setPhase] = useState(getInitialPhase) // 'intro' | 'ready' | 'leaving'
   const [ripple, setRipple] = useState(null)
   const heroRef = useRef(null)
   const exitTimerRef = useRef(null)
@@ -23,8 +34,14 @@ export function Landing() {
     }
   }, [])
 
+  useEffect(() => {
+    if (phase !== 'intro') return undefined
+    const timer = window.setTimeout(() => setPhase('ready'), 2200)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
   const triggerEnter = (clientX, clientY) => {
-    if (leaving) return
+    if (phase === 'leaving') return
 
     const x = typeof clientX === 'number' ? clientX : window.innerWidth / 2
     const y = typeof clientY === 'number' ? clientY : window.innerHeight / 2
@@ -33,7 +50,7 @@ export function Landing() {
     skyAudio.playEnterChime()
 
     setRipple({ x, y, id: Date.now() })
-    setLeaving(true)
+    setPhase('leaving')
 
     exitTimerRef.current = window.setTimeout(() => {
       navigate('/dashboard/scheduler')
@@ -44,8 +61,8 @@ export function Landing() {
     if (!heroRef.current || event.pointerType !== 'mouse') return
     const nx = (event.clientX / window.innerWidth - 0.5) * 2
     const ny = (event.clientY / window.innerHeight - 0.5) * 2
-    heroRef.current.style.setProperty('--px', `${(nx * -8).toFixed(1)}px`)
-    heroRef.current.style.setProperty('--py', `${(ny * -5).toFixed(1)}px`)
+    heroRef.current.style.setProperty('--px', `${(nx * -10).toFixed(1)}px`)
+    heroRef.current.style.setProperty('--py', `${(ny * -7).toFixed(1)}px`)
   }
 
   const handlePointerDown = (event) => {
@@ -62,7 +79,7 @@ export function Landing() {
   return (
     <main
       ref={heroRef}
-      className={`lnd-hero${leaving ? ' is-leaving' : ''}`}
+      className={`lnd-hero lnd-hero--${phase}`}
       role="button"
       tabIndex={0}
       onPointerMove={handlePointerMove}
@@ -74,27 +91,27 @@ export function Landing() {
       <SoundToggle className="snd-toggle--floating" />
 
       <section className="lnd-hero-content" aria-labelledby="landing-title">
-        <div className="lnd-eyebrow">
+        <div className="lnd-eyebrow lnd-stagger lnd-stagger--1">
           <span className="lnd-eyebrow-dot" aria-hidden="true" />
           <span>Your agent is onboarded</span>
         </div>
 
         <h1 id="landing-title" className="lnd-title">
-          Welcome{' '}
-          <span className="lnd-title-accent">
+          <span className="lnd-word lnd-word--1">Welcome</span>{' '}
+          <span className="lnd-title-accent lnd-word lnd-word--2">
             Boss
             <UnderlineSvg className="lnd-underline-svg" />
           </span>
-          .
+          <span className="lnd-word lnd-word--3">.</span>
         </h1>
 
-        <p className="lnd-subtitle">
-          Snegithan is ready to keep your knowledge structured and Boss&apos;s
-          Calendar live.
+        <p className="lnd-subtitle lnd-stagger lnd-stagger--2">
+          Snegithan is ready to manage your knowledge, listen to your commands, and
+          keep Boss&apos;s Calendar live.
         </p>
       </section>
 
-      <CloudReveal phase={leaving ? 'leaving' : 'enter'} />
+      <CloudReveal phase={phase} />
 
       <div className="lnd-exit-veil" aria-hidden="true" />
 

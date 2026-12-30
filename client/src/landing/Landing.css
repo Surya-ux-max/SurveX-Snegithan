@@ -27,19 +27,19 @@
   box-shadow: 0 0 0 3px rgba(35, 131, 226, 0.35);
 }
 
-/* Subtle sky parallax & gentle forward zoom into Dashboard */
+/* Smooth mouse parallax + forward cloud-dive zoom on exit */
 .lnd-hero .cld-bg {
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.03);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.035);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
 }
 
-.lnd-hero.is-leaving .cld-bg {
-  transform: scale(1.12);
-  filter: blur(4px) brightness(1.04);
+.lnd-hero--leaving .cld-bg {
+  transform: scale(1.14);
+  filter: blur(5px) brightness(1.05);
 }
 
-/* ===== Restrained, Breathable Cloud Motion ===== */
-.lnd-sky-motion {
+/* ===== Crisp Cinematic Multi-Layer Passing Clouds (~2.15s) ===== */
+.lnd-fog {
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -47,63 +47,226 @@
   overflow: hidden;
 }
 
-/* Single light cloud wisp drifting briskly across the hero on arrival */
-.lnd-sweep-wisp {
+.lnd-fog-haze {
   position: absolute;
-  width: min(68vw, 860px);
-  height: auto;
-  left: -14vw;
-  top: 24vh;
+  inset: 0;
+  /* Pure ice-blue & white matching sky-clouds.png (zero green/yellow tint) */
+  background: radial-gradient(
+    ellipse 95% 88% at 50% 48%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(226, 241, 255, 0.64) 54%,
+    rgba(176, 216, 255, 0.38) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
-  filter: blur(1.5px);
-  will-change: transform, opacity;
-  animation: lnd-single-pass 1.55s cubic-bezier(0.22, 0.85, 0.3, 1) forwards;
 }
 
-@keyframes lnd-single-pass {
+.lnd-fog-beam {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(255, 255, 255, 0.3) 49%,
+    rgba(255, 255, 255, 0) 64%
+  );
+  opacity: 0;
+  transform: translateX(-36%);
+}
+
+.lnd-sprite {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  opacity: 0;
+  filter: blur(1.2px);
+  will-change: transform, opacity;
+}
+
+.lnd-sprite--upper {
+  width: min(72vw, 940px);
+  left: -14vw;
+  top: 7vh;
+}
+
+.lnd-sprite--hero {
+  width: min(90vw, 1180px);
+  left: -14vw;
+  top: 21vh;
+}
+
+.lnd-sprite--lower {
+  width: min(74vw, 960px);
+  right: -16vw;
+  bottom: 9vh;
+}
+
+.lnd-fog--intro .lnd-fog-haze {
+  animation: lnd-haze-lift 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-haze-lift {
   0% {
-    opacity: 0.72;
-    transform: translate3d(-12vw, 1vh, 0) scale(1.02);
+    opacity: 0.84;
+    backdrop-filter: blur(13px);
+    -webkit-backdrop-filter: blur(13px);
   }
-  42% {
-    opacity: 0.52;
-    transform: translate3d(26vw, -1vh, 0) scale(1.06);
+  38% {
+    opacity: 0.48;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   100% {
     opacity: 0;
-    transform: translate3d(72vw, -3vh, 0) scale(1.1);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
   }
 }
 
-/* One ultra-soft distant wisp keeps the calm sky subtly alive */
-.lnd-ambient-wisp {
-  position: absolute;
-  width: min(44vw, 560px);
-  height: auto;
-  left: -10vw;
-  bottom: 0;
-  opacity: 0.28;
-  filter: blur(1px);
-  will-change: transform;
-  animation: lnd-ambient-drift 42s ease-in-out infinite alternate;
+.lnd-fog--intro .lnd-fog-beam {
+  animation: lnd-beam-glide 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes lnd-ambient-drift {
-  from {
-    transform: translate3d(-4vw, 0, 0);
+@keyframes lnd-beam-glide {
+  0% {
+    opacity: 0;
+    transform: translateX(-42%);
   }
-  to {
-    transform: translate3d(10vw, -1.5vh, 0);
+  38% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(48%);
   }
 }
 
-.lnd-sky-motion--leaving .lnd-sweep-wisp,
-.lnd-sky-motion--leaving .lnd-ambient-wisp {
+.lnd-fog--intro .lnd-sprite--upper {
+  animation: lnd-pass-upper 1.95s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes lnd-pass-upper {
+  0% {
+    opacity: 0.08;
+    transform: translate3d(-26vw, 0, 0) scale(1.03);
+  }
+  26% {
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.46;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(68vw, -2.5vh, 0) scale(1.12);
+  }
+}
+
+.lnd-fog--intro .lnd-sprite--hero {
+  animation: lnd-pass-hero 2.15s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes lnd-pass-hero {
+  0% {
+    opacity: 0.88;
+    transform: translate3d(-24vw, 2vh, 0) scale(1.08);
+  }
+  30% {
+    opacity: 0.92;
+    transform: translate3d(4vw, 0, 0) scale(1.06);
+  }
+  68% {
+    opacity: 0.48;
+    transform: translate3d(46vw, -2vh, 0) scale(1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(88vw, -4vh, 0) scale(1.2);
+  }
+}
+
+.lnd-fog--intro .lnd-sprite--lower {
+  animation: lnd-pass-lower 2.0s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes lnd-pass-lower {
+  0% {
+    opacity: 0.76;
+    transform: scaleX(-1) translate3d(-18vw, 2vh, 0) scale(1.05);
+  }
+  38% {
+    opacity: 0.58;
+    transform: scaleX(-1) translate3d(18vw, 0, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(-1) translate3d(78vw, -3.5vh, 0) scale(1.16);
+  }
+}
+
+.lnd-fog--ready .lnd-fog-haze,
+.lnd-fog--ready .lnd-fog-beam,
+.lnd-fog--ready .lnd-sprite,
+.lnd-fog--leaving .lnd-fog-haze,
+.lnd-fog--leaving .lnd-fog-beam,
+.lnd-fog--leaving .lnd-sprite {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-/* Soft exit veil bridging into Dashboard sky */
+/* Soft outer ambient wisps keeping the sky peacefully alive */
+.lnd-ambient-clouds {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lnd-ambient-wisp {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  filter: blur(1px);
+  will-change: transform;
+}
+
+.lnd-ambient-wisp--left {
+  width: min(44vw, 560px);
+  left: -10vw;
+  bottom: -2vh;
+  opacity: 0.32;
+  animation: lnd-ambient-drift-a 38s ease-in-out infinite alternate;
+}
+
+.lnd-ambient-wisp--right {
+  width: min(42vw, 520px);
+  right: -10vw;
+  top: 6vh;
+  opacity: 0.24;
+  animation: lnd-ambient-drift-b 46s ease-in-out infinite alternate;
+}
+
+@keyframes lnd-ambient-drift-a {
+  from {
+    transform: translate3d(-4vw, 0, 0);
+  }
+  to {
+    transform: translate3d(12vw, -2vh, 0);
+  }
+}
+
+@keyframes lnd-ambient-drift-b {
+  from {
+    transform: translate3d(4vw, 0, 0);
+  }
+  to {
+    transform: translate3d(-12vw, 2vh, 0);
+  }
+}
+
+/* Soft exit veil seamlessly matching the sky transition into Dashboard */
 .lnd-exit-veil {
   position: fixed;
   inset: 0;
@@ -111,62 +274,125 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 48%,
-    rgba(244, 250, 255, 0.9) 0%,
-    rgba(218, 238, 255, 0.86) 100%
+    rgba(244, 250, 255, 0.92) 0%,
+    rgba(218, 238, 255, 0.88) 100%
   );
   opacity: 0;
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lnd-hero.is-leaving .lnd-exit-veil {
+.lnd-hero--leaving .lnd-exit-veil {
   opacity: 1;
 }
 
-/* Crisp expanding touch ripple */
+/* Expanding Touch Ripple */
 .lnd-ripple {
   position: fixed;
   z-index: 5;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(195, 227, 255, 0.58) 48%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(195, 227, 255, 0.62) 46%,
     rgba(255, 255, 255, 0) 74%
   );
   transform: translate(-50%, -50%) scale(0);
   pointer-events: none;
-  animation: lnd-ripple-expand 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lnd-ripple-expand 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes lnd-ripple-expand {
   to {
-    transform: translate(-50%, -50%) scale(95);
-    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(105);
+    opacity: 0.95;
   }
 }
 
-/* ===== Immediate, Crisp Hero Entrance (~0.9s total) ===== */
+/* ===== Crisp Staggered Typographic Reveal (synced to 2.15s) ===== */
 .lnd-hero-content {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 820px;
+  max-width: 840px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.34s ease,
-    filter 0.38s ease;
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s ease,
+    filter 0.4s ease;
 }
 
-.lnd-hero.is-leaving .lnd-hero-content {
-  transform: scale(1.04) translateY(-8px);
+.lnd-hero--leaving .lnd-hero-content {
+  transform: scale(1.05) translateY(-10px);
   opacity: 0;
-  filter: blur(5px);
+  filter: blur(6px);
+}
+
+.lnd-word {
+  display: inline-block;
+}
+
+.lnd-hero--intro .lnd-word--1 {
+  animation: lnd-word-in 1.0s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lnd-hero--intro .lnd-word--2 {
+  animation: lnd-word-in 1.05s 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lnd-hero--intro .lnd-word--3 {
+  animation: lnd-word-in 0.85s 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lnd-word-in {
+  0% {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(14px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lnd-hero--intro .lnd-stagger--1 {
+  animation: lnd-soft-rise 0.82s 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lnd-hero--intro .lnd-stagger--2 {
+  animation: lnd-soft-rise 0.9s 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lnd-soft-rise {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.lnd-underline-svg path {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+}
+
+.lnd-hero--intro .lnd-underline-svg path {
+  stroke-dashoffset: 420;
+  animation: lnd-draw-line 0.78s 0.84s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .lnd-eyebrow {
@@ -174,7 +400,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 15px;
-  margin-bottom: clamp(18px, 3vw, 24px);
+  margin-bottom: clamp(18px, 3vw, 26px);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(12px);
@@ -185,7 +411,6 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   box-shadow: 0 6px 20px rgba(35, 131, 226, 0.1);
-  animation: lnd-rise 0.65s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .lnd-eyebrow-dot {
@@ -215,7 +440,6 @@
   letter-spacing: -0.048em;
   color: var(--lnd-ink);
   text-wrap: balance;
-  animation: lnd-rise 0.8s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .lnd-title-accent {
@@ -234,43 +458,16 @@
   overflow: visible;
 }
 
-.lnd-underline-svg path {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: lnd-draw-line 0.72s 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes lnd-draw-line {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .lnd-subtitle {
-  margin: clamp(18px, 2.8vw, 26px) auto 0;
-  max-width: 490px;
+  margin: clamp(20px, 3vw, 28px) auto 0;
+  max-width: 520px;
   font-size: clamp(15.5px, 1.9vw, 19px);
   line-height: 1.54;
   letter-spacing: -0.012em;
   color: var(--lnd-muted);
   text-wrap: balance;
-  animation: lnd-rise 0.78s 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes lnd-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0px);
-  }
-}
-
-/* Calm bottom tap cue */
 .lnd-bottom-cue {
   position: fixed;
   left: 50%;
@@ -279,7 +476,7 @@
   transform: translateX(-50%);
   pointer-events: none;
   transition: opacity 0.25s ease;
-  animation: lnd-fade-cue 0.7s 0.55s ease both;
+  animation: lnd-fade-cue 0.7s 0.7s ease both;
 }
 
 @keyframes lnd-fade-cue {
@@ -291,7 +488,7 @@
   }
 }
 
-.lnd-hero.is-leaving .lnd-bottom-cue {
+.lnd-hero--leaving .lnd-bottom-cue {
   opacity: 0;
 }
 
@@ -311,7 +508,7 @@
   font-weight: 500;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  animation: lnd-float-hint 3.4s ease-in-out infinite;
+  animation: lnd-float-hint 3.2s ease-in-out infinite;
 }
 
 @keyframes lnd-float-hint {
@@ -375,7 +572,7 @@
   }
 
   .lnd-subtitle {
-    max-width: 340px;
+    max-width: 350px;
   }
 }
 
@@ -395,18 +592,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lnd-sweep-wisp {
-    display: none;
-  }
-
+  .lnd-fog-haze,
+  .lnd-fog-beam,
+  .lnd-sprite,
   .lnd-ambient-wisp,
   .lnd-touch-hint,
   .lnd-touch-ring::after,
   .lnd-eyebrow-dot,
   .lnd-ripple,
-  .lnd-eyebrow,
-  .lnd-title,
-  .lnd-subtitle,
+  .lnd-word,
+  .lnd-stagger,
   .lnd-bottom-cue,
   .lnd-underline-svg path {
     animation: none !important;
