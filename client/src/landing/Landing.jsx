@@ -25,6 +25,7 @@ export function Landing() {
   const navigate = useNavigate()
   const [phase, setPhase] = useState(getInitialPhase) // 'intro' | 'ready' | 'leaving'
   const [ripple, setRipple] = useState(null)
+  const heroRef = useRef(null)
   const introTimerRef = useRef(null)
   const exitTimerRef = useRef(null)
 
@@ -72,6 +73,14 @@ export function Landing() {
     }, EXIT_DURATION_MS)
   }
 
+  const handlePointerMove = (event) => {
+    if (!heroRef.current || event.pointerType !== 'mouse') return
+    const nx = (event.clientX / window.innerWidth - 0.5) * 2
+    const ny = (event.clientY / window.innerHeight - 0.5) * 2
+    heroRef.current.style.setProperty('--px', `${(nx * -10).toFixed(1)}px`)
+    heroRef.current.style.setProperty('--py', `${(ny * -7).toFixed(1)}px`)
+  }
+
   const handlePointerDown = (event) => {
     skyAudio.unlockOnGesture()
     if (phase === 'intro') {
@@ -100,9 +109,11 @@ export function Landing() {
 
   return (
     <main
+      ref={heroRef}
       className={`lnd-hero lnd-hero--${phase}`}
       role="button"
       tabIndex={0}
+      onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
       aria-label={
