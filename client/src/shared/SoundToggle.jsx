@@ -3,10 +3,11 @@ import { skyAudio } from './skyAudio'
 import './SoundToggle.css'
 
 export function SoundToggle({ className = '' }) {
-  const [playing, setPlaying] = useState(skyAudio.isPlaying)
+  const [on, setOn] = useState(skyAudio.isActive())
 
   useEffect(() => {
-    return skyAudio.subscribe(setPlaying)
+    skyAudio.initAutoStart()
+    return skyAudio.subscribe(setOn)
   }, [])
 
   const handleClick = (event) => {
@@ -22,19 +23,19 @@ export function SoundToggle({ className = '' }) {
   return (
     <button
       type="button"
-      className={`snd-toggle${playing ? ' is-playing' : ''} ${className}`}
+      className={`snd-toggle${on ? ' is-playing' : ''} ${className}`}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
-      aria-pressed={playing}
-      aria-label={playing ? 'Mute ambient sky music' : 'Play ambient sky music'}
-      title={playing ? 'Mute music' : 'Play ambient music'}
+      aria-pressed={on}
+      aria-label={on ? 'Mute breezy melody' : 'Play breezy melody'}
+      title={on ? 'Mute music' : 'Play music'}
     >
       <span className="snd-bars" aria-hidden="true">
         <span />
         <span />
         <span />
       </span>
-      <span className="snd-label">{playing ? 'Sound on' : 'Sound off'}</span>
+      <span className="snd-label">{on ? 'Sound on' : 'Sound off'}</span>
     </button>
   )
 }
