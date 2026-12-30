@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { SnegithanMark } from '../shared/BrandIcons'
+import { SoundToggle } from '../shared/SoundToggle'
+import { skyAudio } from '../shared/skyAudio'
 import { Sidebar } from './components/Sidebar'
 import { ProcessingOverlay } from './ProcessingOverlay'
 import { parseCalendarRequest } from './utils/calendarParser'
@@ -67,6 +69,7 @@ export function Dashboard() {
     setCalMonth(parsed.monthIndex)
     setSelectedDateKey(parsed.dateKey)
     setLastAiUpdate(parsed)
+    skyAudio.playUpdateChime()
     navigate('/dashboard/calendar')
   }
 
@@ -176,11 +179,14 @@ export function Dashboard() {
             </span>
           </div>
 
-          <span className="dash-topbar-status">
-            {processing
-              ? 'Processing request…'
-              : `${events.length} scheduled · Agent live`}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="dash-topbar-status">
+              {processing
+                ? 'Processing request…'
+                : `${events.length} scheduled · Agent live`}
+            </span>
+            <SoundToggle />
+          </div>
         </header>
 
         <main className="dash-workspace">

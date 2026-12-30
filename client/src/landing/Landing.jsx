@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { UnderlineSvg } from '../shared/BrandIcons'
+import { SoundToggle } from '../shared/SoundToggle'
+import { skyAudio } from '../shared/skyAudio'
 import { CloudReveal } from './CloudReveal'
 import './Landing.css'
 
@@ -62,6 +64,8 @@ export function Landing() {
 
     setRipple({ x, y, id: Date.now() })
     setPhase('leaving')
+    skyAudio.unlockOnGesture()
+    skyAudio.playEnterChime()
 
     exitTimerRef.current = window.setTimeout(() => {
       navigate('/dashboard/scheduler')
@@ -69,6 +73,7 @@ export function Landing() {
   }
 
   const handlePointerDown = (event) => {
+    skyAudio.unlockOnGesture()
     if (phase === 'intro') {
       skipIntro()
       return
@@ -84,6 +89,7 @@ export function Landing() {
     }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
+      skyAudio.unlockOnGesture()
       if (phase === 'intro') {
         skipIntro()
       } else {
@@ -106,6 +112,7 @@ export function Landing() {
       }
     >
       <CloudBackground intensity="hero" />
+      <SoundToggle className="snd-toggle--floating" />
 
       <section className="lnd-hero-content" aria-labelledby="landing-title">
         <div className="lnd-eyebrow lnd-stagger lnd-stagger--1">

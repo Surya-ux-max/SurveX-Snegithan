@@ -1,8 +1,7 @@
-import skyCloudsImg from '../assets/sky-clouds.png'
-
 /**
- * Multi-layer passing clouds that glide directly across the Welcome Boss text
- * at varied depths and speeds before vanishing cleanly into the clear sky.
+ * Color-matched passing cloud layers crafted in pure white & sky-blue tones
+ * (matching sky-clouds.png with zero yellow/green tint) that glide across
+ * the "Welcome Boss." text and dissolve seamlessly into the open sky.
  */
 export function CloudReveal({ phase }) {
   return (
@@ -10,33 +9,35 @@ export function CloudReveal({ phase }) {
       <div className="lnd-fog-haze" />
       <div className="lnd-fog-beam" />
 
-      {/* Upper high-altitude stream drifting left -> right */}
-      <img
-        src={skyCloudsImg}
-        alt=""
-        className="lnd-fog-stream lnd-fog-stream--back"
-      />
+      {/* Upper high-altitude cloud passing left -> right */}
+      <div className="lnd-cloud-band lnd-cloud-band--back">
+        <span className="lnd-puff lnd-puff--a" />
+        <span className="lnd-puff lnd-puff--b" />
+        <span className="lnd-puff lnd-puff--c" />
+        <span className="lnd-puff lnd-puff--d" />
+      </div>
 
-      {/* Hero foreground cloud sweeping directly across "Welcome Boss." and vanishing */}
-      <img
-        src={skyCloudsImg}
-        alt=""
-        className="lnd-fog-stream lnd-fog-stream--hero"
-      />
+      {/* Hero foreground cloud sweeping directly across "Welcome Boss." */}
+      <div className="lnd-cloud-band lnd-cloud-band--hero">
+        <span className="lnd-puff lnd-puff--e" />
+        <span className="lnd-puff lnd-puff--f" />
+        <span className="lnd-puff lnd-puff--g" />
+        <span className="lnd-puff lnd-puff--h" />
+        <span className="lnd-puff lnd-puff--i" />
+      </div>
 
-      {/* Subtle counter-drifting lower wisp skimming past the subtitle */}
-      <img
-        src={skyCloudsImg}
-        alt=""
-        className="lnd-fog-stream lnd-fog-stream--lower"
-      />
+      {/* Lower counter-drifting wisp passing right -> left */}
+      <div className="lnd-cloud-band lnd-cloud-band--lower">
+        <span className="lnd-puff lnd-puff--j" />
+        <span className="lnd-puff lnd-puff--k" />
+        <span className="lnd-puff lnd-puff--l" />
+      </div>
 
-      {/* Soft trailing mist puff that lingers briefly and dissolves */}
-      <img
-        src={skyCloudsImg}
-        alt=""
-        className="lnd-fog-stream lnd-fog-stream--trail"
-      />
+      {/* Trailing soft center mist that dissolves last */}
+      <div className="lnd-cloud-band lnd-cloud-band--trail">
+        <span className="lnd-puff lnd-puff--m" />
+        <span className="lnd-puff lnd-puff--n" />
+      </div>
     </div>
   )
 }
