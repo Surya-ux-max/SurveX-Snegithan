@@ -4,58 +4,83 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #5ca8f4 0%, #a8d8ff 56%, #eef7ff 100%);
+  background: linear-gradient(180deg, #58a8f4 0%, #9cd1ff 50%, #e6f4ff 100%);
 }
 
-.cld-canvas {
+.cld-image {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
-  transform: scale(1.03);
+  object-position: center 48%;
+  transform: scale(1.04);
+  animation: cld-breathe 34s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-/* Ultra-subtle drifting atmospheric wisps for gentle depth */
+@keyframes cld-breathe {
+  from {
+    transform: scale(1.04) translate3d(-0.6%, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(0.6%, -0.8%, 0);
+  }
+}
+
+/* Soft drifting atmospheric wisps for subtle living sky depth */
 .cld-drift {
   position: absolute;
   border-radius: 50%;
-  filter: blur(42px);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
-  opacity: 0.65;
+  filter: blur(46px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  pointer-events: none;
 }
 
-.cld-drift--left {
+.cld-drift--a {
   width: 44vw;
-  height: 22vw;
-  left: -8vw;
-  bottom: 4vh;
-  animation: cld-glide-a 26s ease-in-out infinite alternate;
+  height: 18vw;
+  left: -6vw;
+  bottom: 8vh;
+  animation: cld-drift-x 28s ease-in-out infinite alternate;
 }
 
-.cld-drift--right {
-  width: 48vw;
-  height: 24vw;
-  right: -10vw;
-  top: 6vh;
-  animation: cld-glide-b 32s ease-in-out infinite alternate;
+.cld-drift--b {
+  width: 42vw;
+  height: 16vw;
+  right: -8vw;
+  top: 12vh;
+  opacity: 0.7;
+  animation: cld-drift-x 36s ease-in-out infinite alternate-reverse;
 }
 
-@keyframes cld-glide-a {
+@keyframes cld-drift-x {
   from {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(-3vw, 0, 0);
   }
   to {
-    transform: translate3d(6vw, -2vh, 0);
+    transform: translate3d(4vw, -1.5vh, 0);
   }
 }
 
-@keyframes cld-glide-b {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-7vw, 3vh, 0);
-  }
+/* Gentle warm solar bloom from upper-left sky */
+.cld-sun-bloom {
+  position: absolute;
+  top: -16vh;
+  left: 6vw;
+  width: 58vw;
+  height: 44vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 253, 245, 0.28) 0%,
+    rgba(255, 253, 245, 0.06) 50%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  pointer-events: none;
 }
 
 .cld-veil {
@@ -65,12 +90,27 @@
 
 .cld-bg--hero .cld-veil {
   background:
-    radial-gradient(ellipse 68% 52% at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 78%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.24) 100%);
+    radial-gradient(
+      ellipse 64% 46% at 50% 42%,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0) 78%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.14) 100%);
 }
 
 .cld-bg--dashboard .cld-veil {
   background:
-    radial-gradient(ellipse 75% 65% at 56% 42%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 75%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(244, 249, 255, 0.34) 100%);
+    radial-gradient(
+      ellipse 72% 58% at 56% 40%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0) 74%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(242, 248, 255, 0.18) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cld-image,
+  .cld-drift {
+    animation: none;
+  }
 }
