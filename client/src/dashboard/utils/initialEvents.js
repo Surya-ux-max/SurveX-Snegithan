@@ -1,0 +1,83 @@
+export const INITIAL_CALENDAR_EVENTS = [
+  {
+    id: 'seed-1',
+    dateKey: '2027-01-04',
+    year: 2027,
+    monthIndex: 0,
+    day: 4,
+    title: 'Q1 Kickoff Sync',
+    time: '10:00 AM',
+    tone: 'blue',
+    source: 'manual',
+  },
+  {
+    id: 'seed-2',
+    dateKey: '2027-01-08',
+    year: 2027,
+    monthIndex: 0,
+    day: 8,
+    title: 'Product Roadmap Lock',
+    time: '2:30 PM',
+    tone: 'green',
+    source: 'manual',
+  },
+  {
+    id: 'seed-3',
+    dateKey: '2027-01-12',
+    year: 2027,
+    monthIndex: 0,
+    day: 12,
+    title: 'Board Deck Prep',
+    time: '11:00 AM',
+    tone: 'amber',
+    source: 'manual',
+  },
+  {
+    id: 'seed-4',
+    dateKey: '2027-01-18',
+    year: 2027,
+    monthIndex: 0,
+    day: 18,
+    title: 'Enterprise Pilot Review',
+    time: '4:00 PM',
+    tone: 'blue',
+    source: 'manual',
+  },
+  {
+    id: 'seed-5',
+    dateKey: '2027-01-22',
+    year: 2027,
+    monthIndex: 0,
+    day: 22,
+    title: 'Release Freeze',
+    time: '5:00 PM',
+    tone: 'rose',
+    source: 'manual',
+  },
+  {
+    id: 'seed-6',
+    dateKey: '2026-12-30',
+    year: 2026,
+    monthIndex: 11,
+    day: 30,
+    title: 'Agent Onboarding Done',
+    time: 'All day',
+    tone: 'green',
+    source: 'manual',
+  },
+]
+
+export const SAMPLE_PROMPTS = [
+  'Update January 2 as a review day.',
+  'Update Jan 1 as review day',
+  'Schedule design sync on Jan 6 at 11am',
+  'Mark Jan 15 as focus day',
+]
+
+export const INITIAL_HISTORY = [
+  {
+    id: 'hist-1',
+    prompt: 'Agent onboarded & synced with Boss’s Calendar',
+    dateLabel: 'Today',
+  },
+]

@@ -1,10 +1,11 @@
-import { SkyClouds, UnderlineSvg } from './SkyClouds'
+import { CloudBackground } from '../shared/CloudBackground'
+import { UnderlineSvg } from '../shared/BrandIcons'
 import './Landing.css'
 
-export function Landing() {
+export function Landing({ onEnterDashboard }) {
   return (
     <main className="lnd-hero">
-      <SkyClouds />
+      <CloudBackground intensity="hero" />
 
       <section className="lnd-hero-content" aria-labelledby="landing-title">
         <div className="lnd-eyebrow">
@@ -22,16 +23,24 @@ export function Landing() {
         </h1>
 
         <p className="lnd-subtitle">
-          Slate Workspace is ready — turning your team&apos;s knowledge into the
-          structured context your agent needs.
+          Snegithan is ready in Slate Workspace — turning your team&apos;s knowledge
+          into structured context and live schedule updates.
         </p>
 
         <div className="lnd-actions">
-          <button type="button" className="lnd-btn lnd-btn--dark">
-            Get Slate free
+          <button
+            type="button"
+            className="lnd-btn lnd-btn--dark"
+            onClick={onEnterDashboard}
+          >
+            Open Scheduler
           </button>
-          <button type="button" className="lnd-btn lnd-btn--stone">
-            Request a demo
+          <button
+            type="button"
+            className="lnd-btn lnd-btn--stone"
+            onClick={onEnterDashboard}
+          >
+            Get Slate free
           </button>
         </div>
       </section>

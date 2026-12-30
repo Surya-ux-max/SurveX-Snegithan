@@ -1,0 +1,76 @@
+.cld-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #5ca8f4 0%, #a8d8ff 56%, #eef7ff 100%);
+}
+
+.cld-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transform: scale(1.03);
+}
+
+/* Ultra-subtle drifting atmospheric wisps for gentle depth */
+.cld-drift {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0.65;
+}
+
+.cld-drift--left {
+  width: 44vw;
+  height: 22vw;
+  left: -8vw;
+  bottom: 4vh;
+  animation: cld-glide-a 26s ease-in-out infinite alternate;
+}
+
+.cld-drift--right {
+  width: 48vw;
+  height: 24vw;
+  right: -10vw;
+  top: 6vh;
+  animation: cld-glide-b 32s ease-in-out infinite alternate;
+}
+
+@keyframes cld-glide-a {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(6vw, -2vh, 0);
+  }
+}
+
+@keyframes cld-glide-b {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-7vw, 3vh, 0);
+  }
+}
+
+.cld-veil {
+  position: absolute;
+  inset: 0;
+}
+
+.cld-bg--hero .cld-veil {
+  background:
+    radial-gradient(ellipse 68% 52% at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.24) 100%);
+}
+
+.cld-bg--dashboard .cld-veil {
+  background:
+    radial-gradient(ellipse 75% 65% at 56% 42%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 75%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(244, 249, 255, 0.34) 100%);
+}
