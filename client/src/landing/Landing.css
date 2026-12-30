@@ -28,10 +28,156 @@
   box-shadow: 0 0 0 3px rgba(35, 131, 226, 0.35);
 }
 
-/* Expanding luminous touch ripple radiating from tap coordinates */
+/* ===== Cinematic Cloud-Parting Intro Veil ===== */
+.lnd-fog {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lnd-fog-haze {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 95% 85% at 50% 48%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(232, 244, 255, 0.88) 54%,
+    rgba(196, 226, 255, 0.72) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+}
+
+.lnd-fog-bank {
+  position: absolute;
+  pointer-events: none;
+  object-fit: cover;
+  filter: blur(10px) brightness(1.12);
+  opacity: 0;
+  will-change: transform, opacity;
+  /* Feather outer edges so banks blend seamlessly into the sky */
+  -webkit-mask-image: radial-gradient(ellipse 64% 58% at 50% 50%, #000 32%, transparent 82%);
+  mask-image: radial-gradient(ellipse 64% 58% at 50% 50%, #000 32%, transparent 82%);
+}
+
+.lnd-fog-bank--left {
+  width: 112vw;
+  height: 112vh;
+  left: -18vw;
+  top: -6vh;
+}
+
+.lnd-fog-bank--right {
+  width: 112vw;
+  height: 112vh;
+  right: -18vw;
+  top: -6vh;
+  transform: scaleX(-1);
+}
+
+.lnd-fog-bank--center {
+  width: 120vw;
+  height: 110vh;
+  left: -10vw;
+  bottom: -10vh;
+}
+
+/* Intro keyframes: fog blankets the text, then parts gently to reveal it */
+.lnd-fog--intro .lnd-fog-haze {
+  animation: lnd-haze-clear 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-haze-clear {
+  0% {
+    opacity: 0.96;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  28% {
+    opacity: 0.88;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  100% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+
+.lnd-fog--intro .lnd-fog-bank--left {
+  animation: lnd-part-left 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-part-left {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(14vw, 4vh, 0) scale(1.18);
+  }
+  26% {
+    opacity: 0.92;
+    transform: translate3d(4vw, 1vh, 0) scale(1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-58vw, -10vh, 0) scale(1.32);
+  }
+}
+
+.lnd-fog--intro .lnd-fog-bank--right {
+  animation: lnd-part-right 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-part-right {
+  0% {
+    opacity: 0.95;
+    transform: scaleX(-1) translate3d(14vw, 6vh, 0) scale(1.18);
+  }
+  26% {
+    opacity: 0.92;
+    transform: scaleX(-1) translate3d(4vw, 2vh, 0) scale(1.14);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(-1) translate3d(-58vw, -10vh, 0) scale(1.32);
+  }
+}
+
+.lnd-fog--intro .lnd-fog-bank--center {
+  animation: lnd-part-center 2.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-part-center {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(-4vw, 8vh, 0) scale(1.25);
+  }
+  30% {
+    opacity: 0.78;
+    transform: translate3d(4vw, -4vh, 0) scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(12vw, -34vh, 0) scale(1.42);
+  }
+}
+
+/* Smooth fade-out if user skips mid-intro */
+.lnd-fog--ready .lnd-fog-haze,
+.lnd-fog--ready .lnd-fog-bank,
+.lnd-fog--leaving .lnd-fog-haze,
+.lnd-fog--leaving .lnd-fog-bank {
+  opacity: 0;
+  transition: opacity 0.38s ease;
+}
+
+/* ===== Expanding Touch Ripple ===== */
 .lnd-ripple {
   position: fixed;
-  z-index: 4;
+  z-index: 5;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -53,6 +199,7 @@
   }
 }
 
+/* ===== Hero Content & Fog-to-Sharp Emergence ===== */
 .lnd-hero-content {
   position: relative;
   z-index: 2;
@@ -62,12 +209,38 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.48s ease,
+    filter 0.5s ease;
 }
 
-.lnd-hero.is-leaving .lnd-hero-content {
+.lnd-hero--intro .lnd-hero-content {
+  animation: lnd-text-emerge 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lnd-text-emerge {
+  0% {
+    opacity: 0.08;
+    filter: blur(18px);
+    transform: scale(1.06) translateY(8px);
+  }
+  30% {
+    opacity: 0.3;
+    filter: blur(12px);
+    transform: scale(1.04) translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1) translateY(0);
+  }
+}
+
+.lnd-hero--leaving .lnd-hero-content {
   transform: scale(1.04) translateY(-10px);
   opacity: 0;
+  filter: blur(4px);
 }
 
 .lnd-eyebrow {
@@ -143,21 +316,33 @@
   text-wrap: balance;
 }
 
-/* Subtle tactile touch indicator (not a button) */
+/* Subtle tactile cue floating crisply above the fog layer */
 .lnd-touch-hint {
-  margin-top: clamp(32px, 5vw, 52px);
+  position: fixed;
+  left: 50%;
+  bottom: clamp(28px, 6vh, 52px);
+  z-index: 4;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 8px 16px;
   border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #1f3b5b;
   font-size: clamp(12.5px, 1.4vw, 13.5px);
   font-weight: 500;
   letter-spacing: 0.01em;
-  opacity: 0.78;
+  white-space: nowrap;
+  opacity: 0.88;
   transition: opacity 0.2s ease;
   animation: lnd-float-hint 3.2s ease-in-out infinite;
+}
+
+.lnd-hero--leaving .lnd-touch-hint {
+  opacity: 0;
 }
 
 .lnd-hero:hover .lnd-touch-hint {
@@ -167,10 +352,10 @@
 @keyframes lnd-float-hint {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translate(-50%, -4px);
   }
 }
 
@@ -240,7 +425,7 @@
   }
 
   .lnd-touch-hint {
-    margin-top: 22px;
+    bottom: 16px;
   }
 }
 
@@ -248,7 +433,10 @@
   .lnd-touch-hint,
   .lnd-touch-ring::after,
   .lnd-eyebrow-dot,
-  .lnd-ripple {
-    animation: none;
+  .lnd-ripple,
+  .lnd-fog-haze,
+  .lnd-fog-bank,
+  .lnd-hero-content {
+    animation: none !important;
   }
 }
