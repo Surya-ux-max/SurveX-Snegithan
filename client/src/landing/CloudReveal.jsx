@@ -1,32 +1,41 @@
 import skyCloudsImg from '../assets/sky-clouds.png'
 
 /**
- * Multi-plane atmospheric cloud reveal:
- * - Soft luminous sun-beam sweep
- * - Mist veil dissolving outward from center
- * - Paired feathered cloud curtains parting smoothly left & right
+ * Multi-layer passing clouds that glide directly across the Welcome Boss text
+ * at varied depths and speeds before vanishing cleanly into the clear sky.
  */
 export function CloudReveal({ phase }) {
   return (
     <div className={`lnd-fog lnd-fog--${phase}`} aria-hidden="true">
       <div className="lnd-fog-haze" />
       <div className="lnd-fog-beam" />
-      <div className="lnd-fog-corridor" />
 
+      {/* Upper high-altitude stream drifting left -> right */}
       <img
         src={skyCloudsImg}
         alt=""
-        className="lnd-fog-bank lnd-fog-bank--left"
+        className="lnd-fog-stream lnd-fog-stream--back"
       />
+
+      {/* Hero foreground cloud sweeping directly across "Welcome Boss." and vanishing */}
       <img
         src={skyCloudsImg}
         alt=""
-        className="lnd-fog-bank lnd-fog-bank--right"
+        className="lnd-fog-stream lnd-fog-stream--hero"
       />
+
+      {/* Subtle counter-drifting lower wisp skimming past the subtitle */}
       <img
         src={skyCloudsImg}
         alt=""
-        className="lnd-fog-bank lnd-fog-bank--upper"
+        className="lnd-fog-stream lnd-fog-stream--lower"
+      />
+
+      {/* Soft trailing mist puff that lingers briefly and dissolves */}
+      <img
+        src={skyCloudsImg}
+        alt=""
+        className="lnd-fog-stream lnd-fog-stream--trail"
       />
     </div>
   )

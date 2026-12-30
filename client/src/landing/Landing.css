@@ -37,7 +37,7 @@
   filter: blur(5px) brightness(1.06);
 }
 
-/* ===== Multi-Plane Cinematic Cloud-Parting Reveal ===== */
+/* ===== Multi-Layer Passing & Vanishing Cloud Reveal ===== */
 .lnd-fog {
   position: fixed;
   inset: 0;
@@ -51,73 +51,69 @@
   inset: 0;
   background: radial-gradient(
     ellipse 95% 88% at 50% 48%,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(232, 244, 255, 0.88) 54%,
-    rgba(186, 222, 255, 0.64) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(228, 243, 255, 0.78) 54%,
+    rgba(182, 220, 255, 0.54) 100%
   );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   opacity: 0;
 }
 
-/* Soft diagonal sunbeam gliding across the sky as clouds clear */
+/* Soft diagonal sunbeam gliding across the sky as clouds pass */
 .lnd-fog-beam {
   position: absolute;
   inset: -20%;
   background: linear-gradient(
     112deg,
     rgba(255, 255, 255, 0) 32%,
-    rgba(255, 253, 244, 0.48) 49%,
+    rgba(255, 253, 244, 0.44) 49%,
     rgba(255, 255, 255, 0) 64%
   );
   opacity: 0;
   transform: translateX(-35%);
 }
 
-/* Luminous clearing corridor expanding from the center */
-.lnd-fog-corridor {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 50% 46%,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.52) 60%,
-    rgba(218, 238, 255, 0.72) 100%
-  );
-  opacity: 0;
-}
-
-.lnd-fog-bank {
+/* Feathered crossing cloud bands that stream across the text and dissolve */
+.lnd-fog-stream {
   position: absolute;
   pointer-events: none;
   object-fit: cover;
-  filter: blur(12px) brightness(1.14) saturate(0.88);
+  filter: blur(9px) brightness(1.16) saturate(0.84);
   opacity: 0;
   will-change: transform, opacity;
-  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 28%, transparent 80%);
-  mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 28%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 22%, transparent 78%);
+  mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, #000 22%, transparent 78%);
 }
 
-.lnd-fog-bank--left {
+.lnd-fog-stream--back {
   width: 118vw;
-  height: 114vh;
-  left: -22vw;
-  top: -7vh;
+  height: 76vh;
+  left: -10vw;
+  top: 2vh;
 }
 
-.lnd-fog-bank--right {
-  width: 118vw;
-  height: 114vh;
-  right: -22vw;
-  top: -7vh;
+.lnd-fog-stream--hero {
+  width: 128vw;
+  height: 88vh;
+  left: -14vw;
+  top: 8vh;
+}
+
+.lnd-fog-stream--lower {
+  width: 116vw;
+  height: 70vh;
+  left: -8vw;
+  bottom: -4vh;
   transform: scaleX(-1);
 }
 
-.lnd-fog-bank--upper {
-  width: 132vw;
-  height: 92vh;
-  left: -16vw;
-  top: -12vh;
+.lnd-fog-stream--trail {
+  width: 96vw;
+  height: 62vh;
+  left: 2vw;
+  top: 20vh;
+  filter: blur(16px) brightness(1.2) saturate(0.75);
 }
 
 .lnd-fog--intro .lnd-fog-haze {
@@ -126,14 +122,14 @@
 
 @keyframes lnd-haze-clear {
   0% {
-    opacity: 0.98;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    opacity: 0.94;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
-  26% {
-    opacity: 0.86;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+  30% {
+    opacity: 0.7;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   100% {
     opacity: 0;
@@ -143,7 +139,7 @@
 }
 
 .lnd-fog--intro .lnd-fog-beam {
-  animation: lnd-beam-sweep 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lnd-beam-sweep 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes lnd-beam-sweep {
@@ -151,8 +147,8 @@
     opacity: 0;
     transform: translateX(-42%);
   }
-  38% {
-    opacity: 0.85;
+  40% {
+    opacity: 0.8;
   }
   100% {
     opacity: 0;
@@ -160,82 +156,102 @@
   }
 }
 
-.lnd-fog--intro .lnd-fog-corridor {
-  animation: lnd-corridor-open 2.5s ease-out forwards;
+/* Back cloud passes softly left -> right across upper sky & vanishes */
+.lnd-fog--intro .lnd-fog-stream--back {
+  animation: lnd-pass-back 3.1s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
-@keyframes lnd-corridor-open {
+@keyframes lnd-pass-back {
   0% {
-    opacity: 0.9;
-    transform: scale(0.75);
+    opacity: 0;
+    transform: translate3d(-44vw, 0, 0) scale(1.06);
+  }
+  20% {
+    opacity: 0.82;
+  }
+  64% {
+    opacity: 0.56;
   }
   100% {
     opacity: 0;
-    transform: scale(1.65);
+    transform: translate3d(58vw, -4vh, 0) scale(1.2);
   }
 }
 
-.lnd-fog--intro .lnd-fog-bank--left {
-  animation: lnd-part-left 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Hero cloud glides directly across "Welcome Boss.", softly veils it, then vanishes */
+.lnd-fog--intro .lnd-fog-stream--hero {
+  animation: lnd-pass-hero 3.25s cubic-bezier(0.22, 0.9, 0.32, 1) forwards;
 }
 
-@keyframes lnd-part-left {
+@keyframes lnd-pass-hero {
   0% {
-    opacity: 0.96;
-    transform: translate3d(18vw, 4vh, 0) scale(1.18);
+    opacity: 0.92;
+    transform: translate3d(-34vw, 4vh, 0) scale(1.16);
   }
-  24% {
-    opacity: 0.9;
-    transform: translate3d(5vw, 1vh, 0) scale(1.14);
+  28% {
+    opacity: 0.94;
+    transform: translate3d(-2vw, 0vh, 0) scale(1.14);
+  }
+  68% {
+    opacity: 0.52;
+    transform: translate3d(42vw, -3vh, 0) scale(1.24);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-64vw, -8vh, 0) scale(1.34);
+    transform: translate3d(84vw, -6vh, 0) scale(1.32);
   }
 }
 
-.lnd-fog--intro .lnd-fog-bank--right {
-  animation: lnd-part-right 2.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Lower wisp glides right -> left beneath subtitle & vanishes cleanly */
+.lnd-fog--intro .lnd-fog-stream--lower {
+  animation: lnd-pass-lower 2.95s cubic-bezier(0.22, 0.9, 0.32, 1) forwards;
 }
 
-@keyframes lnd-part-right {
+@keyframes lnd-pass-lower {
   0% {
-    opacity: 0.96;
-    transform: scaleX(-1) translate3d(18vw, 6vh, 0) scale(1.18);
+    opacity: 0.86;
+    transform: scaleX(-1) translate3d(-30vw, 4vh, 0) scale(1.12);
   }
-  24% {
-    opacity: 0.9;
-    transform: scaleX(-1) translate3d(5vw, 2vh, 0) scale(1.14);
+  38% {
+    opacity: 0.68;
+    transform: scaleX(-1) translate3d(10vw, 0, 0) scale(1.18);
   }
   100% {
     opacity: 0;
-    transform: scaleX(-1) translate3d(-64vw, -8vh, 0) scale(1.34);
+    transform: scaleX(-1) translate3d(72vw, -5vh, 0) scale(1.28);
   }
 }
 
-.lnd-fog--intro .lnd-fog-bank--upper {
-  animation: lnd-part-upper 2.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Trailing soft wisp lingers slightly longer and dissolves right over the center */
+.lnd-fog--intro .lnd-fog-stream--trail {
+  animation: lnd-pass-trail 3.3s ease-out forwards;
 }
 
-@keyframes lnd-part-upper {
+@keyframes lnd-pass-trail {
   0% {
-    opacity: 0.88;
-    transform: translate3d(-2vw, 14vh, 0) scale(1.22);
+    opacity: 0;
+    transform: translate3d(-18vw, 2vh, 0) scale(1.04);
+  }
+  36% {
+    opacity: 0.54;
+    transform: translate3d(4vw, -1vh, 0) scale(1.12);
+  }
+  72% {
+    opacity: 0.24;
+    transform: translate3d(26vw, -4vh, 0) scale(1.24);
   }
   100% {
     opacity: 0;
-    transform: translate3d(8vw, -40vh, 0) scale(1.38);
+    transform: translate3d(44vw, -7vh, 0) scale(1.36);
   }
 }
 
 .lnd-fog--ready .lnd-fog-haze,
 .lnd-fog--ready .lnd-fog-beam,
-.lnd-fog--ready .lnd-fog-corridor,
-.lnd-fog--ready .lnd-fog-bank,
+.lnd-fog--ready .lnd-fog-stream,
 .lnd-fog--leaving .lnd-fog-haze,
 .lnd-fog--leaving .lnd-fog-beam,
-.lnd-fog--leaving .lnd-fog-corridor,
-.lnd-fog--leaving .lnd-fog-bank {
+.lnd-fog--leaving .lnd-fog-stream {
   opacity: 0;
   transition: opacity 0.38s ease;
 }
@@ -565,8 +581,7 @@
   .lnd-ripple,
   .lnd-fog-haze,
   .lnd-fog-beam,
-  .lnd-fog-corridor,
-  .lnd-fog-bank,
+  .lnd-fog-stream,
   .lnd-word,
   .lnd-stagger,
   .lnd-underline-svg path {

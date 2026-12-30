@@ -5,7 +5,7 @@ import { UnderlineSvg } from '../shared/BrandIcons'
 import { CloudReveal } from './CloudReveal'
 import './Landing.css'
 
-const INTRO_DURATION_MS = 2900
+const INTRO_DURATION_MS = 3300
 const EXIT_DURATION_MS = 620
 
 function getInitialPhase() {
