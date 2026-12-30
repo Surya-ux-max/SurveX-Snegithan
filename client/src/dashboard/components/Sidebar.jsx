@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom'
 import {
   CalendarIcon,
   ClockIcon,
@@ -10,10 +11,7 @@ import {
 } from '../../shared/BrandIcons'
 
 export function Sidebar({
-  activeView,
-  onSelectView,
   onNewPrompt,
-  onBackHome,
   history,
   onSelectHistory,
   eventCount,
@@ -23,11 +21,6 @@ export function Sidebar({
   onCloseMobile,
 }) {
   const showLabels = !collapsed || mobileOpen
-
-  const handleNav = (view) => {
-    onSelectView(view)
-    onCloseMobile()
-  }
 
   return (
     <>
@@ -99,20 +92,20 @@ export function Sidebar({
         </button>
 
         <nav className="dash-nav-list" aria-label="Dashboard views">
-          <button
-            type="button"
-            className={`dash-nav-item${activeView === 'scheduler' ? ' is-active' : ''}`}
-            onClick={() => handleNav('scheduler')}
+          <NavLink
+            to="/dashboard/scheduler"
+            onClick={onCloseMobile}
+            className={({ isActive }) => `dash-nav-item${isActive ? ' is-active' : ''}`}
             title="Scheduler"
           >
             <SparkleIcon size={17} />
             {showLabels ? <span>Scheduler</span> : null}
-          </button>
+          </NavLink>
 
-          <button
-            type="button"
-            className={`dash-nav-item${activeView === 'calendar' ? ' is-active' : ''}`}
-            onClick={() => handleNav('calendar')}
+          <NavLink
+            to="/dashboard/calendar"
+            onClick={onCloseMobile}
+            className={({ isActive }) => `dash-nav-item${isActive ? ' is-active' : ''}`}
             title="Boss's Calendar"
           >
             <CalendarIcon size={17} />
@@ -122,7 +115,7 @@ export function Sidebar({
                 <span className="dash-nav-badge">{eventCount}</span>
               </>
             ) : null}
-          </button>
+          </NavLink>
         </nav>
 
         {showLabels ? (
@@ -146,18 +139,15 @@ export function Sidebar({
         ) : null}
 
         <div className="dash-sidebar-foot">
-          <button
-            type="button"
+          <NavLink
+            to="/"
+            onClick={onCloseMobile}
             className="dash-nav-item"
-            onClick={() => {
-              onBackHome()
-              onCloseMobile()
-            }}
             title="Welcome Home"
           >
             <HomeIcon size={17} />
             {showLabels ? <span>Welcome Home</span> : null}
-          </button>
+          </NavLink>
         </div>
       </aside>
     </>

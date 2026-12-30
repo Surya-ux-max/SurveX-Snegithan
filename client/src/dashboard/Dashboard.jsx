@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { SnegithanMark } from '../shared/BrandIcons'
 import { Sidebar } from './components/Sidebar'
-import { SchedulerView } from './SchedulerView'
-import { BossCalendarView } from './BossCalendarView'
 import { ProcessingOverlay } from './ProcessingOverlay'
 import { parseCalendarRequest } from './utils/calendarParser'
 import { INITIAL_CALENDAR_EVENTS, INITIAL_HISTORY } from './utils/initialEvents'
@@ -12,8 +11,11 @@ import './styles/scheduler.css'
 import './styles/transition.css'
 import './styles/calendar.css'
 
-export function Dashboard({ onBackHome }) {
-  const [activeView, setActiveView] = useState('scheduler')
+export function Dashboard() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const isCalendarRoute = location.pathname.includes('/calendar')
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -65,7 +67,7 @@ export function Dashboard({ onBackHome }) {
     setCalMonth(parsed.monthIndex)
     setSelectedDateKey(parsed.dateKey)
     setLastAiUpdate(parsed)
-    setActiveView('calendar')
+    navigate('/dashboard/calendar')
   }
 
   const runAiFlow = (rawText) => {
@@ -82,17 +84,14 @@ export function Dashboard({ onBackHome }) {
       ...prev.slice(0, 11),
     ])
 
-    // Stage 2: Destination identified -> Boss's Calendar
     const t1 = window.setTimeout(() => {
       setProcessingStage(2)
     }, 650)
 
-    // Stage 3: Transition into Boss's Calendar
     const t2 = window.setTimeout(() => {
       setProcessingStage(3)
     }, 1350)
 
-    // Complete transition & dynamically apply live calendar update
     const t3 = window.setTimeout(() => {
       setProcessing(false)
       setProcessingStage(0)
@@ -108,26 +107,38 @@ export function Dashboard({ onBackHome }) {
     setCalMonth(next.getMonth())
   }
 
+  const outletContext = {
+    promptInput,
+    setPromptInput,
+    runAiFlow,
+    processing,
+    calYear,
+    calMonth,
+    handleChangeMonth,
+    events,
+    selectedDateKey,
+    setSelectedDateKey,
+    lastAiUpdate,
+    dismissToast: () => setLastAiUpdate(null),
+  }
+
   return (
     <div className="dash-shell">
       <CloudBackground intensity="dashboard" />
 
       <Sidebar
-        activeView={activeView}
-        onSelectView={setActiveView}
         onNewPrompt={() => {
-          setActiveView('scheduler')
           setPromptInput('')
+          navigate('/dashboard/scheduler')
         }}
-        onBackHome={onBackHome}
         history={history}
         onSelectHistory={(item) => {
           if (item.id === 'hist-1') {
-            setActiveView('calendar')
+            navigate('/dashboard/calendar')
             return
           }
-          setActiveView('scheduler')
           setPromptInput(item.prompt)
+          navigate('/dashboard/scheduler')
         }}
         eventCount={events.length}
         collapsed={sidebarCollapsed}
@@ -150,9 +161,7 @@ export function Dashboard({ onBackHome }) {
 
             <span className="dash-view-pill">
               <span className="dash-live-dot" aria-hidden="true" />
-              <span>
-                {activeView === 'scheduler' ? 'Snegithan' : "Boss's Calendar"}
-              </span>
+              <span>{isCalendarRoute ? "Boss's Calendar" : 'Snegithan'}</span>
             </span>
           </div>
 
@@ -164,27 +173,7 @@ export function Dashboard({ onBackHome }) {
         </header>
 
         <main className="dash-workspace">
-          {activeView === 'scheduler' ? (
-            <SchedulerView
-              inputValue={promptInput}
-              onInputChange={setPromptInput}
-              onSubmit={runAiFlow}
-              busy={processing}
-            />
-          ) : (
-            <BossCalendarView
-              year={calYear}
-              monthIndex={calMonth}
-              onChangeMonth={handleChangeMonth}
-              events={events}
-              selectedDateKey={selectedDateKey}
-              onSelectDateKey={setSelectedDateKey}
-              lastAiUpdate={lastAiUpdate}
-              onDismissToast={() => setLastAiUpdate(null)}
-              onSubmitCommand={runAiFlow}
-              busy={processing}
-            />
-          )}
+          <Outlet context={outletContext} />
         </main>
       </div>
 

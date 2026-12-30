@@ -1,15 +1,7 @@
-import { useState } from 'react'
-import { Landing } from './landing/Landing'
-import { Dashboard } from './dashboard/Dashboard'
+import { AppRouter } from './routes/AppRouter'
 
 function App() {
-  const [page, setPage] = useState('dashboard')
-
-  if (page === 'landing') {
-    return <Landing onEnterDashboard={() => setPage('dashboard')} />
-  }
-
-  return <Dashboard onBackHome={() => setPage('landing')} />
+  return <AppRouter />
 }
 
 export default App

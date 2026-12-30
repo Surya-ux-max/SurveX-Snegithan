@@ -1,8 +1,11 @@
+import { useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { UnderlineSvg } from '../shared/BrandIcons'
 import './Landing.css'
 
-export function Landing({ onEnterDashboard }) {
+export function Landing() {
+  const navigate = useNavigate()
+
   return (
     <main className="lnd-hero">
       <CloudBackground intensity="hero" />
@@ -31,16 +34,16 @@ export function Landing({ onEnterDashboard }) {
           <button
             type="button"
             className="lnd-btn lnd-btn--dark"
-            onClick={onEnterDashboard}
+            onClick={() => navigate('/dashboard/scheduler')}
           >
             Open Scheduler
           </button>
           <button
             type="button"
             className="lnd-btn lnd-btn--stone"
-            onClick={onEnterDashboard}
+            onClick={() => navigate('/dashboard/calendar')}
           >
-            Get Slate free
+            Boss&apos;s Calendar
           </button>
         </div>
       </section>
