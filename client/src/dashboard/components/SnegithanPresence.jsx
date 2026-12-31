@@ -11,7 +11,7 @@ export function SnegithanPresence({
   emotion = 'calm',
   reactionReply = '',
   audioLevel = 0,
-  pulseKey = 0,
+  caretRatio = 0,
   liveText = '',
   onCycleMood,
 }) {
@@ -32,8 +32,11 @@ export function SnegithanPresence({
     return () => window.removeEventListener('pointermove', handleMove)
   }, [isActive])
 
-  const effectiveGazeX = mode === 'typing' ? Math.sin(pulseKey * 0.55) * 1.8 : gaze.x
-  const effectiveGazeY = mode === 'typing' ? 2.4 : gaze.y
+  // While typing, roll eyes downward right at the input field & follow the caret left -> right
+  const isReading = mode === 'typing'
+  const effectiveGazeX = isReading ? caretRatio * 4.8 : gaze.x
+  const effectiveGazeY = isReading ? 4.2 : gaze.y
+  const readingTilt = isReading ? caretRatio * 2.4 : 0
 
   const voiceScale = mode === 'listening' ? (1 + level * 0.14).toFixed(3) : '1'
 
@@ -67,6 +70,7 @@ export function SnegithanPresence({
           audioLevel={level}
           gazeX={effectiveGazeX}
           gazeY={effectiveGazeY}
+          readingTilt={readingTilt}
         />
       </button>
 

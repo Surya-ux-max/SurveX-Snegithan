@@ -16,7 +16,7 @@ export function SchedulerView({
   onChangeEmotion,
 }) {
   const [interactionMode, setInteractionMode] = useState('idle') // 'idle' | 'typing' | 'listening'
-  const [pulseKey, setPulseKey] = useState(0)
+  const [caretRatio, setCaretRatio] = useState(0) // -1 (left) .. 0 (center) .. +1 (right)
 
   const presenceMode = busy ? 'thinking' : interactionMode
   const audioLevel = useAudioLevel(presenceMode === 'listening')
@@ -39,13 +39,6 @@ export function SchedulerView({
   useEffect(() => {
     document.title = 'Scheduler · Snegithan'
   }, [])
-
-  const handleInputChange = (nextValue) => {
-    onInputChange(nextValue)
-    if (nextValue.trim().length > 0 && presenceMode !== 'listening') {
-      setPulseKey((prev) => prev + 1)
-    }
-  }
 
   const handleCycleMood = () => {
     const idx = MOOD_CYCLE.indexOf(emotion)
@@ -70,22 +63,23 @@ export function SchedulerView({
         </h1>
       </div>
 
-      {/* Expressive living face inside our porcelain Sky-Compass */}
+      {/* Expressive pure-black face looking down at what you type */}
       <SnegithanPresence
         mode={presenceMode}
         emotion={activeEmotion}
         reactionReply={activeReply}
         audioLevel={audioLevel}
-        pulseKey={pulseKey}
+        caretRatio={caretRatio}
         liveText={inputValue}
         onCycleMood={handleCycleMood}
       />
 
       <CommandComposer
         value={inputValue}
-        onChange={handleInputChange}
+        onChange={onInputChange}
         onSubmit={onSubmit}
         onInteractionChange={setInteractionMode}
+        onCaretChange={setCaretRatio}
         placeholder='Try "Update January 2 as a review day" or "wink"'
         disabled={busy}
       />

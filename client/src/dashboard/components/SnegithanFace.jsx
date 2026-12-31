@@ -340,6 +340,7 @@ export function SnegithanFace({
   audioLevel = 0,
   gazeX = 0,
   gazeY = 0,
+  readingTilt = 0,
 }) {
   const [blinking, setBlinking] = useState(false)
 
@@ -372,14 +373,17 @@ export function SnegithanFace({
       ? `M 45 74 Q 60 ${(81 + audioLevel * 24).toFixed(1)} 75 74`
       : face.mouth
 
-  const clampedGx = Math.max(-4.2, Math.min(4.2, gazeX))
-  const clampedGy = Math.max(-3.0, Math.min(3.0, gazeY))
+  // Wider downward gaze range so he unmistakably rolls eyes down to read what Boss types
+  const clampedGx = Math.max(-5.6, Math.min(5.6, gazeX))
+  const clampedGy = Math.max(-3.6, Math.min(5.2, gazeY))
+  const browDropY = mode === 'typing' ? 1.8 : clampedGy * 0.4
+  const totalTilt = face.tilt + readingTilt
 
   return (
     <svg
       className={`sng-face sng-face--${emotion}`}
       viewBox="-14 -14 148 134"
-      style={{ transform: `rotate(${face.tilt}deg)` }}
+      style={{ transform: `rotate(${totalTilt.toFixed(1)}deg)` }}
       aria-hidden="true"
     >
       {/* Subtle playful "psss psss" cloud puff add-on */}
@@ -393,7 +397,7 @@ export function SnegithanFace({
         stroke={INK}
         strokeWidth="5"
         strokeLinecap="round"
-        style={{ transform: `translate(${clampedGx * 0.45}px, ${clampedGy * 0.4}px)` }}
+        style={{ transform: `translate(${(clampedGx * 0.35).toFixed(1)}px, ${browDropY.toFixed(1)}px)` }}
       />
       <path
         className="sng-brow"
@@ -402,7 +406,7 @@ export function SnegithanFace({
         stroke={INK}
         strokeWidth="5"
         strokeLinecap="round"
-        style={{ transform: `translate(${clampedGx * 0.45}px, ${clampedGy * 0.4}px)` }}
+        style={{ transform: `translate(${(clampedGx * 0.35).toFixed(1)}px, ${browDropY.toFixed(1)}px)` }}
       />
 
       {/* Soulful matte-black eyes */}

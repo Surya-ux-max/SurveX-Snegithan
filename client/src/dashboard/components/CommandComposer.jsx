@@ -12,6 +12,7 @@ export function CommandComposer({
   onChange,
   onSubmit,
   onInteractionChange,
+  onCaretChange,
   placeholder = 'Type or speak a schedule update…',
   disabled = false,
   compact = false,
@@ -20,6 +21,20 @@ export function CommandComposer({
   const [focused, setFocused] = useState(false)
   const [voiceError, setVoiceError] = useState('')
   const recognitionRef = useRef(null)
+  const inputRef = useRef(null)
+
+  const reportCaret = (el) => {
+    if (!onCaretChange || !el) return
+    const text = el.value || ''
+    const pos = typeof el.selectionStart === 'number' ? el.selectionStart : text.length
+    // Approximate horizontal pixel progress across the visible input width
+    // (~8.2px avg glyph width for 15.5px Inter) so eyes track from left -> right naturally
+    const visibleChars = Math.max(24, Math.floor((el.clientWidth || 420) / 8.2))
+    const progress = Math.min(1, Math.max(0, pos / visibleChars))
+    // Map [0..1] -> [-1..1] (-1 = far left, 0 = center, +1 = far right)
+    const ratio = text.length === 0 ? 0 : progress * 2 - 1
+    onCaretChange(ratio)
+  }
 
   useEffect(() => {
     return () => {
@@ -147,12 +162,22 @@ export function CommandComposer({
         ) : null}
 
         <input
+          ref={inputRef}
           type="text"
           className="cmp-input"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onFocus={() => setFocused(true)}
+          onChange={(event) => {
+            onChange(event.target.value)
+            reportCaret(event.target)
+          }}
+          onFocus={(event) => {
+            setFocused(true)
+            reportCaret(event.target)
+          }}
           onBlur={() => setFocused(false)}
+          onClick={(event) => reportCaret(event.target)}
+          onKeyUp={(event) => reportCaret(event.target)}
+          onSelect={(event) => reportCaret(event.target)}
           placeholder={listening ? 'Listening to your voice…' : placeholder}
           disabled={disabled}
           aria-label="Schedule instruction"
