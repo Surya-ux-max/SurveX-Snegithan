@@ -15,7 +15,7 @@ import {
 import { INITIAL_CALENDAR_EVENTS, INITIAL_HISTORY } from './utils/initialEvents'
 import './styles/dashboard.css'
 import './styles/scheduler.css'
-import './styles/orb.css'
+import './styles/presence.css'
 import './styles/transition.css'
 import './styles/calendar.css'
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CalendarIcon, UnderlineSvg } from '../shared/BrandIcons'
-import { AIOrb } from './components/AIOrb'
+import { SnegithanPresence } from './components/SnegithanPresence'
 import { CommandComposer } from './components/CommandComposer'
 import { useAudioLevel } from './hooks/useAudioLevel'
 import { SAMPLE_PROMPTS } from './utils/initialEvents'
@@ -9,8 +9,8 @@ export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
   const [interactionMode, setInteractionMode] = useState('idle') // 'idle' | 'typing' | 'listening'
   const [pulseKey, setPulseKey] = useState(0)
 
-  const orbMode = busy ? 'thinking' : interactionMode
-  const audioLevel = useAudioLevel(orbMode === 'listening')
+  const presenceMode = busy ? 'thinking' : interactionMode
+  const audioLevel = useAudioLevel(presenceMode === 'listening')
 
   useEffect(() => {
     document.title = 'Scheduler · Snegithan'
@@ -18,17 +18,17 @@ export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
 
   const handleInputChange = (nextValue) => {
     onInputChange(nextValue)
-    if (nextValue.trim().length > 0 && orbMode !== 'listening') {
+    if (nextValue.trim().length > 0 && presenceMode !== 'listening') {
       setPulseKey((prev) => prev + 1)
     }
   }
 
   return (
     <section
-      className={`sch-view${orbMode !== 'idle' ? ' is-interacting' : ''}`}
+      className={`sch-view${presenceMode !== 'idle' ? ' is-interacting' : ''}`}
       aria-labelledby="scheduler-heading"
     >
-      {/* Initial calm heading folds upward smoothly when the AI Orb wakes */}
+      {/* Initial calm heading folds upward smoothly when the Sky-Compass wakes */}
       <div className="sch-heading-wrap">
         <h1 id="scheduler-heading" className="sch-title">
           What&apos;s on the{' '}
@@ -40,9 +40,9 @@ export function SchedulerView({ inputValue, onInputChange, onSubmit, busy }) {
         </h1>
       </div>
 
-      {/* Living Siri / Gemini AI Orb emerges during Text or Voice interaction */}
-      <AIOrb
-        mode={orbMode}
+      {/* Original "Sky-Compass" AI Presence — wakes for Text & Voice */}
+      <SnegithanPresence
+        mode={presenceMode}
         audioLevel={audioLevel}
         pulseKey={pulseKey}
         liveText={inputValue}

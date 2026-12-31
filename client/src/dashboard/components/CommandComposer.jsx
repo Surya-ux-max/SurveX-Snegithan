@@ -141,7 +141,7 @@ export function CommandComposer({
       >
         {compact && (listening || focused || value.trim().length > 0) ? (
           <span
-            className={`cmp-mini-orb${listening ? ' is-listening' : ''}`}
+            className={`cmp-mini-prism${listening ? ' is-listening' : ''}`}
             aria-hidden="true"
           />
         ) : null}
