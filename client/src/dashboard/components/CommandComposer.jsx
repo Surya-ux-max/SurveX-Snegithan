@@ -11,11 +11,13 @@ export function CommandComposer({
   value,
   onChange,
   onSubmit,
+  onInteractionChange,
   placeholder = 'Type or speak a schedule update…',
   disabled = false,
   compact = false,
 }) {
   const [listening, setListening] = useState(false)
+  const [focused, setFocused] = useState(false)
   const [voiceError, setVoiceError] = useState('')
   const recognitionRef = useRef(null)
 
@@ -30,6 +32,18 @@ export function CommandComposer({
       }
     }
   }, [])
+
+  // Report live interaction mode ('idle' | 'typing' | 'listening') to parent stage (drives AIOrb)
+  useEffect(() => {
+    if (!onInteractionChange) return
+    if (listening) {
+      onInteractionChange('listening')
+    } else if (focused || value.trim().length > 0) {
+      onInteractionChange('typing')
+    } else {
+      onInteractionChange('idle')
+    }
+  }, [listening, focused, value, onInteractionChange])
 
   // Live intent preview while typing or speaking
   const liveIntent = useMemo(() => {
@@ -111,24 +125,34 @@ export function CommandComposer({
 
   const handleFormSubmit = (event) => {
     event.preventDefault()
+    const inputMode = listening ? 'voice' : 'text'
     if (listening) stopListening()
     const clean = value.trim()
     if (!clean || disabled) return
     setVoiceError('')
-    onSubmit(clean)
+    onSubmit(clean, inputMode)
   }
 
   return (
     <div className="cmp-wrap">
       <form
-        className={`cmp-form${listening ? ' is-listening' : ''}`}
+        className={`cmp-form${listening ? ' is-listening' : ''}${focused ? ' is-focused' : ''}`}
         onSubmit={handleFormSubmit}
       >
+        {compact && (listening || focused || value.trim().length > 0) ? (
+          <span
+            className={`cmp-mini-orb${listening ? ' is-listening' : ''}`}
+            aria-hidden="true"
+          />
+        ) : null}
+
         <input
           type="text"
           className="cmp-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={listening ? 'Listening to your voice…' : placeholder}
           disabled={disabled}
           aria-label="Schedule instruction"
@@ -179,21 +203,21 @@ export function CommandComposer({
           <CalendarIcon size={12} style={{ marginLeft: 'auto', opacity: 0.7 }} />
           <span>Boss&apos;s Calendar</span>
         </div>
-      ) : listening || voiceError ? (
+      ) : listening && compact ? (
         <div className="cmp-mode-hint">
-          {listening ? (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <span className="cmp-listening-wave" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-              </span>
-              <span>Listening…</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <span className="cmp-listening-wave" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
             </span>
-          ) : (
-            <span className="cmp-error">{voiceError}</span>
-          )}
+            <span>Listening…</span>
+          </span>
+        </div>
+      ) : voiceError ? (
+        <div className="cmp-mode-hint">
+          <span className="cmp-error">{voiceError}</span>
         </div>
       ) : null}
     </div>

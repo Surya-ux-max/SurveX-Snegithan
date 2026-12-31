@@ -6,10 +6,16 @@ import { SoundToggle } from '../shared/SoundToggle'
 import { skyAudio } from '../shared/skyAudio'
 import { Sidebar } from './components/Sidebar'
 import { ProcessingOverlay } from './ProcessingOverlay'
-import { parseCalendarRequest } from './utils/calendarParser'
+import {
+  clearCalendarDate,
+  createCalendarEvent,
+  deleteCalendarEventById,
+  interpretSchedulePrompt,
+} from './services/schedulerApi'
 import { INITIAL_CALENDAR_EVENTS, INITIAL_HISTORY } from './utils/initialEvents'
 import './styles/dashboard.css'
 import './styles/scheduler.css'
+import './styles/orb.css'
 import './styles/transition.css'
 import './styles/calendar.css'
 
@@ -43,24 +49,24 @@ export function Dashboard() {
     return () => clearTimers()
   }, [])
 
-  const applyUpdate = (parsed) => {
+  const applyUpdate = async (parsed) => {
     if (parsed.action === 'remove') {
       setEvents((prev) => prev.filter((ev) => ev.dateKey !== parsed.dateKey))
+      clearCalendarDate(parsed.dateKey).catch(() => {})
     } else {
-      setEvents((prev) => [
-        ...prev,
-        {
-          id: parsed.id,
-          dateKey: parsed.dateKey,
-          year: parsed.year,
-          monthIndex: parsed.monthIndex,
-          day: parsed.day,
-          title: parsed.title,
-          time: parsed.time,
-          tone: parsed.tone,
-          source: 'ai',
-        },
-      ])
+      const newEvent = {
+        id: parsed.id,
+        dateKey: parsed.dateKey,
+        year: parsed.year,
+        monthIndex: parsed.monthIndex,
+        day: parsed.day,
+        title: parsed.title,
+        time: parsed.time,
+        tone: parsed.tone,
+        source: 'ai',
+      }
+      setEvents((prev) => [...prev, newEvent])
+      createCalendarEvent(newEvent).catch(() => {})
     }
 
     setCalYear(parsed.year)
@@ -71,8 +77,12 @@ export function Dashboard() {
     navigate('/dashboard/calendar')
   }
 
-  const runAiFlow = (rawText) => {
-    const parsed = parseCalendarRequest(rawText, 2027)
+  const runAiFlow = async (rawText, inputMode = 'text') => {
+    const parsed = await interpretSchedulePrompt({
+      text: rawText,
+      inputMode,
+      defaultYear: 2027,
+    })
     if (!parsed) return
 
     clearTimers()
@@ -81,7 +91,7 @@ export function Dashboard() {
     setProcessingStage(1)
     setPromptInput('')
     setHistory((prev) => [
-      { id: parsed.id, prompt: parsed.raw, dateLabel: parsed.readableDate },
+      { id: parsed.id, prompt: parsed.raw, dateLabel: parsed.readableDate, inputMode },
       ...prev.slice(0, 11),
     ])
 
@@ -115,6 +125,7 @@ export function Dashboard() {
 
   const deleteEvent = (eventId) => {
     setEvents((prev) => prev.filter((ev) => ev.id !== eventId))
+    deleteCalendarEventById(eventId).catch(() => {})
   }
 
   const outletContext = {

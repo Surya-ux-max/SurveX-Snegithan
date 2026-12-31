@@ -24,6 +24,36 @@
   }
 }
 
+.sch-heading-wrap {
+  max-height: 180px;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  overflow: hidden;
+  transition:
+    max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 0.45s ease;
+}
+
+.sch-view.is-interacting .sch-heading-wrap {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  margin-bottom: -20px;
+  pointer-events: none;
+}
+
+.sch-view.is-interacting .sch-chips {
+  opacity: 0.72;
+  transform: translateY(2px);
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+
+.sch-view.is-interacting .sch-chips:hover {
+  opacity: 1;
+}
+
 .sch-title {
   margin: 0;
   font-size: clamp(38px, 6vw, 64px);
