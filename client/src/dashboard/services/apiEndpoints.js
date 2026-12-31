@@ -10,8 +10,9 @@ export const API_BASE_URL =
 export const API_ENDPOINTS = {
   // AI Scheduler & Intent Interpretation
   AI_INTERPRET: '/ai/interpret',         // POST   { text, inputMode: 'text' | 'voice', timezone, defaultYear }
+  AI_EMOTION: '/ai/emotion',             // POST   { text, inputMode } -> { emotion, label, reply }
   AI_VOICE_TRANSCRIBE: '/ai/transcribe', // POST   multipart/form-data { audio } (optional server STT fallback)
-  AI_STREAM_WS: '/ai/stream',            // WS     optional real-time token/state stream
+  AI_STREAM_WS: '/ai/stream',            // WS     optional real-time token/state/emotion stream
 
   // Boss's Calendar CRUD
   CALENDAR_EVENTS: '/calendar/events',                    // GET    ?year=2027&month=0

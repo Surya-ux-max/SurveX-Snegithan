@@ -12,6 +12,11 @@ import {
   deleteCalendarEventById,
   interpretSchedulePrompt,
 } from './services/schedulerApi'
+import {
+  EMOTION_META,
+  detectEmotion,
+  isPureEmotionMessage,
+} from './utils/emotionEngine'
 import { INITIAL_CALENDAR_EVENTS, INITIAL_HISTORY } from './utils/initialEvents'
 import './styles/dashboard.css'
 import './styles/scheduler.css'
@@ -37,6 +42,9 @@ export function Dashboard() {
   const [processingStage, setProcessingStage] = useState(0)
   const [pendingRequest, setPendingRequest] = useState(null)
   const [lastAiUpdate, setLastAiUpdate] = useState(null)
+
+  const [emotion, setEmotion] = useState('calm')
+  const [reactionReply, setReactionReply] = useState('')
 
   const timersRef = useRef([])
 
@@ -77,13 +85,46 @@ export function Dashboard() {
     navigate('/dashboard/calendar')
   }
 
+  const changeEmotion = (nextEmotion, reply = '') => {
+    setEmotion(nextEmotion)
+    setReactionReply(reply)
+  }
+
   const runAiFlow = async (rawText, inputMode = 'text') => {
+    const detected = detectEmotion(rawText)
     const parsed = await interpretSchedulePrompt({
       text: rawText,
       inputMode,
       defaultYear: 2027,
     })
+
+    // Pure mood / reaction requests stay right on screen & modulate Snegithan's face!
+    if (detected && isPureEmotionMessage(rawText, parsed)) {
+      setEmotion(detected.emotion)
+      setReactionReply(detected.reply)
+      setPromptInput('')
+      skyAudio.playUpdateChime()
+      setHistory((prev) => [
+        {
+          id: `mood-${Date.now()}`,
+          prompt: rawText,
+          dateLabel: EMOTION_META[detected.emotion]?.label || detected.label,
+          inputMode,
+        },
+        ...prev.slice(0, 11),
+      ])
+      return
+    }
+
     if (!parsed) return
+
+    if (detected) {
+      setEmotion(detected.emotion)
+      setReactionReply(detected.reply)
+    } else {
+      setEmotion('happy')
+      setReactionReply('')
+    }
 
     clearTimers()
     setPendingRequest(parsed)
@@ -133,6 +174,9 @@ export function Dashboard() {
     setPromptInput,
     runAiFlow,
     processing,
+    emotion,
+    reactionReply,
+    changeEmotion,
     calYear,
     calMonth,
     handleChangeMonth,
@@ -152,6 +196,8 @@ export function Dashboard() {
       <Sidebar
         onNewPrompt={() => {
           setPromptInput('')
+          setEmotion('calm')
+          setReactionReply('')
           navigate('/dashboard/scheduler')
         }}
         history={history}

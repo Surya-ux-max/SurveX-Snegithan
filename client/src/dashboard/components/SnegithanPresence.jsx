@@ -1,13 +1,6 @@
-/**
- * Original architectural AI presence for Snegithan:
- * "The Sky-Compass" — a serene frosted-glass kinetic instrument blending
- * a minimalist sundial / watch escapement with a live 24-ray acoustic aperture.
- *
- * Designed specifically for Tracky's daylight cloud palette (porcelain, crisp ink,
- * and cerulean — no purple neon plasma or cloned Siri/Gemini spheres).
- *
- * Modes: 'idle' | 'typing' | 'listening' | 'thinking'
- */
+import { useEffect, useState } from 'react'
+import { SnegithanFace } from './SnegithanFace'
+import { EMOTION_META } from '../utils/emotionEngine'
 
 const TICK_COUNT = 12
 const RAY_COUNT = 24
@@ -18,35 +11,69 @@ const RAYS = Array.from({ length: RAY_COUNT }, (_, i) => ({
   phase: ((i * 7) % RAY_COUNT) / RAY_COUNT,
 }))
 
+/**
+ * Snegithan's living presence:
+ * Combines your soulful hand-drawn expressive face with our daylight frosted
+ * Sky-Compass aperture, reacting live to mood/emotion/voice/typing!
+ */
 export function SnegithanPresence({
   mode = 'idle',
+  emotion = 'calm',
+  reactionReply = '',
   audioLevel = 0,
   pulseKey = 0,
   liveText = '',
+  onCycleMood,
 }) {
-  const isActive = mode !== 'idle'
+  const [gaze, setGaze] = useState({ x: 0, y: 0 })
+  const isActive = mode !== 'idle' || emotion !== 'calm'
   const level = Math.max(0, Math.min(1, audioLevel))
+  const meta = EMOTION_META[emotion] || EMOTION_META.calm
 
-  // Rotate the delicate dial subtly with every keystroke during text chat
-  const dialAngle = mode === 'typing' ? (pulseKey * 15) % 360 : 0
+  // Subtle eye tracking toward pointer while Snegithan is awake
+  useEffect(() => {
+    if (!isActive) return undefined
+    const handleMove = (event) => {
+      if (event.pointerType !== 'mouse') return
+      const nx = (event.clientX / window.innerWidth - 0.5) * 2
+      const ny = (event.clientY / window.innerHeight - 0.5) * 2
+      setGaze({ x: nx * 3.4, y: ny * 2.4 })
+    }
+    window.addEventListener('pointermove', handleMove, { passive: true })
+    return () => window.removeEventListener('pointermove', handleMove)
+  }, [isActive])
+
+  // Look slightly down at the composer while Boss is typing
+  const effectiveGazeX = mode === 'typing' ? Math.sin(pulseKey * 0.55) * 1.4 : gaze.x
+  const effectiveGazeY = mode === 'typing' ? 2.1 : gaze.y
+  const dialAngle = mode === 'typing' ? (pulseKey * 12) % 360 : 0
+
+  const captionText =
+    reactionReply ||
+    (mode === 'listening'
+      ? liveText || 'Listening…'
+      : mode === 'thinking'
+        ? 'Updating Boss’s Calendar…'
+        : '')
 
   return (
     <div
-      className={`prx-stage prx-stage--${mode}${isActive ? ' is-active' : ''}`}
+      className={`prx-stage prx-stage--${mode} prx-emotion--${emotion}${
+        isActive ? ' is-active' : ''
+      }`}
+      style={{
+        '--prx-accent': meta.accent,
+        '--prx-tint': meta.tint,
+        '--prx-level': level.toFixed(3),
+        '--prx-dial': `${dialAngle}deg`,
+      }}
       aria-live="polite"
       aria-hidden={!isActive}
     >
-      <div
-        className="prx-instrument"
-        style={{
-          '--prx-level': level.toFixed(3),
-          '--prx-dial': `${dialAngle}deg`,
-        }}
-      >
-        {/* Subtle porcelain halo shadow anchoring the instrument in the sky */}
+      <div className="prx-instrument">
         <span className="prx-aura" aria-hidden="true" />
 
-        {/* 24-ray radial acoustic sundial (blooms & reacts to live mic amplitude) */}
+        {/* 24-ray radial acoustic sundial reacts live to voice */}
         <div className="prx-rays" aria-hidden="true">
           {RAYS.map((ray) => {
             const dynamicScale =
@@ -76,13 +103,13 @@ export function SnegithanPresence({
           })}
         </div>
 
-        {/* Outer frosted-glass astrolabe ring */}
+        {/* Outer frosted astrolabe ring tinted subtly to current mood */}
         <div className="prx-ring-outer" aria-hidden="true">
           <span className="prx-arc prx-arc--a" />
           <span className="prx-arc prx-arc--b" />
         </div>
 
-        {/* 12-tick Swiss-inspired calendar dial (ticks crisply on keystrokes) */}
+        {/* 12-tick calendar dial rotates subtly on keystrokes */}
         <div className="prx-dial" aria-hidden="true">
           {TICKS.map((angle, idx) => (
             <span
@@ -93,31 +120,36 @@ export function SnegithanPresence({
           ))}
         </div>
 
-        {/* Keystroke mechanical shutter echo */}
+        {/* Tactile mechanical shutter ring on keystroke */}
         {mode === 'typing' && pulseKey > 0 ? (
           <span key={pulseKey} className="prx-shutter-echo" aria-hidden="true" />
         ) : null}
 
-        {/* Inner floating glass bezel */}
-        <div className="prx-bezel" aria-hidden="true">
-          {/* Iconic geometric diamond-prism core */}
-          <div className="prx-prism">
-            <span className="prx-prism-inner" />
-          </div>
-        </div>
+        {/* Porcelain living face disk (clickable to cycle moods playfully!) */}
+        <button
+          type="button"
+          className="prx-face-disk"
+          onClick={onCycleMood}
+          title={`Mood: ${meta.label} — click to switch`}
+          aria-label={`Snegithan mood is ${meta.label}. Click to change expression.`}
+        >
+          <SnegithanFace
+            emotion={emotion}
+            mode={mode}
+            audioLevel={level}
+            gazeX={effectiveGazeX}
+            gazeY={effectiveGazeY}
+          />
+        </button>
       </div>
 
-      {/* Crisp minimal state line */}
-      <div className="prx-caption">
-        {mode === 'listening'
-          ? liveText || 'Listening…'
-          : mode === 'thinking'
-            ? 'Updating Boss’s Calendar…'
-            : mode === 'typing'
-              ? liveText
-                ? 'Ready to apply'
-                : 'Listening for your note…'
-              : ''}
+      {/* Minimal mood tag + reply line */}
+      <div className="prx-meta-row">
+        <span className="prx-mood-chip">
+          <span className="prx-mood-dot" aria-hidden="true" />
+          <span>{meta.label}</span>
+        </span>
+        {captionText ? <span className="prx-caption">{captionText}</span> : null}
       </div>
     </div>
   )

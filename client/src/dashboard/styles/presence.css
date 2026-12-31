@@ -1,17 +1,20 @@
-/* ===== Original "Sky-Compass" AI Presence ===== */
-/* Porcelain glass, crisp ink hairlines, and cerulean accents — zero neon blobs */
+/* ===== Living Snegithan Face inside Daylight Sky-Compass ===== */
+/* Inspired by your hand-drawn sketch: floating brows, soulful eyes, warm smile */
 
 .prx-stage {
+  --prx-accent: #191918;
+  --prx-tint: rgba(35, 131, 226, 0.16);
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   max-height: 0;
   opacity: 0;
   transform: translateY(14px) scale(0.84);
   pointer-events: none;
-  margin-bottom: -16px;
+  margin-bottom: -14px;
   transition:
     max-height 0.52s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.38s ease,
@@ -20,38 +23,39 @@
 }
 
 .prx-stage.is-active {
-  max-height: 268px;
+  max-height: 296px;
   opacity: 1;
   transform: translateY(0) scale(1);
   margin-bottom: 0;
+  pointer-events: auto;
 }
 
 .prx-instrument {
   position: relative;
-  width: 172px;
-  height: 172px;
+  width: 196px;
+  height: 196px;
   display: grid;
   place-items: center;
 }
 
-/* Soft daylight cushion separating the instrument cleanly from clouds */
+/* Mood-reactive daylight cushion halo */
 .prx-aura {
   position: absolute;
-  inset: 12px;
+  inset: 8px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(222, 240, 255, 0.42) 56%,
+    rgba(255, 255, 255, 0.9) 0%,
+    var(--prx-tint) 54%,
     rgba(255, 255, 255, 0) 76%
   );
-  filter: blur(8px);
+  filter: blur(10px);
   pointer-events: none;
-  transition: transform 0.25s ease;
+  transition: background 0.45s ease, transform 0.25s ease;
 }
 
 .prx-stage--listening .prx-aura {
-  transform: scale(calc(1.04 + var(--prx-level, 0) * 0.26));
+  transform: scale(calc(1.04 + var(--prx-level, 0) * 0.28));
 }
 
 /* ===== 24-Ray Radial Acoustic Sundial ===== */
@@ -70,9 +74,9 @@
 }
 
 .prx-stage--thinking .prx-rays {
-  opacity: 0.48;
-  transform: scale(0.94);
-  animation: prx-spin-slow 14s linear infinite;
+  opacity: 0.45;
+  transform: scale(0.95);
+  animation: prx-spin-slow 16s linear infinite;
 }
 
 .prx-ray-arm {
@@ -80,9 +84,9 @@
   left: 50%;
   top: 50%;
   width: 2px;
-  height: 82px;
+  height: 94px;
   margin-left: -1px;
-  margin-top: -82px;
+  margin-top: -94px;
   transform-origin: center bottom;
 }
 
@@ -91,7 +95,7 @@
   width: 2px;
   height: 22px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #2383e2 0%, rgba(25, 25, 24, 0.38) 100%);
+  background: linear-gradient(180deg, var(--prx-accent) 0%, rgba(25, 25, 24, 0.25) 100%);
   transform-origin: center bottom;
   transform: scaleY(0.32);
   transition: transform 0.08s ease-out;
@@ -102,62 +106,60 @@
   0%,
   100% {
     transform: scaleY(0.28);
-    opacity: 0.42;
+    opacity: 0.4;
   }
   50% {
     transform: scaleY(1.05);
-    opacity: 0.96;
+    opacity: 0.94;
   }
 }
 
 /* ===== Outer Frosted Astrolabe Ring ===== */
 .prx-ring-outer {
   position: absolute;
-  width: 124px;
-  height: 124px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
-  border: 1px solid rgba(25, 25, 24, 0.14);
-  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(25, 25, 24, 0.12);
+  background: rgba(255, 255, 255, 0.42);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 12px 34px rgba(18, 42, 74, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  animation: prx-spin-slow 24s linear infinite;
+    0 12px 34px rgba(18, 42, 74, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  animation: prx-spin-slow 28s linear infinite;
 }
 
 .prx-stage--thinking .prx-ring-outer {
-  animation-duration: 3.4s;
-  border-color: rgba(35, 131, 226, 0.28);
+  animation-duration: 3.6s;
 }
 
 .prx-stage--listening .prx-ring-outer {
   animation-duration: 12s;
-  border-color: rgba(35, 131, 226, 0.32);
 }
 
-/* Precision drafting arcs riding along the astrolabe ring */
 .prx-arc {
   position: absolute;
   inset: -1px;
   border-radius: 50%;
   border: 2px solid transparent;
+  transition: border-color 0.4s ease;
 }
 
 .prx-arc--a {
-  border-top-color: #2383e2;
-  border-right-color: rgba(35, 131, 226, 0.24);
+  border-top-color: var(--prx-accent);
+  border-right-color: var(--prx-tint);
 }
 
 .prx-arc--b {
-  border-bottom-color: rgba(25, 25, 24, 0.58);
+  border-bottom-color: rgba(25, 25, 24, 0.38);
 }
 
-/* ===== 12-Tick Calendar Dial (advances mechanically on keystrokes) ===== */
+/* ===== 12-Tick Calendar Dial ===== */
 .prx-dial {
   position: absolute;
-  width: 102px;
-  height: 102px;
+  width: 126px;
+  height: 126px;
   border-radius: 50%;
   transform: rotate(var(--prx-dial, 0deg));
   transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -165,7 +167,7 @@
 }
 
 .prx-stage--thinking .prx-dial {
-  animation: prx-spin-reverse 7s linear infinite;
+  animation: prx-spin-reverse 7.5s linear infinite;
 }
 
 .prx-tick {
@@ -173,114 +175,255 @@
   left: 50%;
   top: 0;
   width: 1.5px;
-  height: 7px;
+  height: 6px;
   margin-left: -0.75px;
   border-radius: 999px;
-  background: rgba(25, 25, 24, 0.26);
-  transform-origin: center 51px;
+  background: rgba(25, 25, 24, 0.22);
+  transform-origin: center 63px;
 }
 
 .prx-tick.is-major {
   width: 2px;
-  height: 11px;
+  height: 9px;
   margin-left: -1px;
-  background: #191918;
+  background: var(--prx-accent);
+  transition: background-color 0.35s ease;
 }
 
-/* Mechanical keystroke echo ring */
 .prx-shutter-echo {
   position: absolute;
-  width: 84px;
-  height: 84px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
-  border: 1.5px solid rgba(35, 131, 226, 0.5);
+  border: 1.5px solid var(--prx-accent);
+  opacity: 0.5;
   pointer-events: none;
   animation: prx-echo 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes prx-echo {
   from {
-    transform: scale(0.86);
-    opacity: 0.85;
+    transform: scale(0.88);
+    opacity: 0.72;
   }
   to {
-    transform: scale(1.48);
+    transform: scale(1.42);
     opacity: 0;
   }
 }
 
-/* ===== Inner Porcelain Bezel & Iconic Diamond-Prism Core ===== */
-.prx-bezel {
+/* ===== Porcelain Living Face Disk (clickable to cycle moods) ===== */
+.prx-face-disk {
   position: relative;
   z-index: 2;
-  width: 70px;
-  height: 70px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 1);
-  box-shadow:
-    0 10px 26px rgba(18, 42, 74, 0.14),
-    0 0 0 1px rgba(25, 25, 24, 0.06),
-    inset 0 2px 6px rgba(255, 255, 255, 1);
-  transition: transform 0.18s ease-out, box-shadow 0.3s ease;
-}
-
-.prx-stage--listening .prx-bezel {
-  transform: scale(calc(1 + var(--prx-level, 0) * 0.12));
-  box-shadow:
-    0 14px 32px rgba(35, 131, 226, 0.24),
-    0 0 0 1px rgba(35, 131, 226, 0.22);
-}
-
-.prx-prism {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: #191918;
-  transform: rotate(45deg);
+  padding: 0;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 14px rgba(25, 25, 24, 0.26);
+  cursor: pointer;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #f6f9fd 100%);
+  box-shadow:
+    0 14px 32px rgba(18, 42, 74, 0.14),
+    0 0 0 1px rgba(25, 25, 24, 0.06),
+    inset 0 2px 8px rgba(255, 255, 255, 1);
   transition:
-    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.35s ease,
-    border-radius 0.35s ease;
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease,
+    background 0.4s ease;
 }
 
-.prx-stage--typing .prx-prism {
-  background: #191918;
-  transform: rotate(calc(45deg + var(--prx-dial, 0deg) * 0.5));
+.prx-face-disk:hover {
+  transform: scale(1.05);
 }
 
-.prx-stage--listening .prx-prism {
-  background: #2383e2;
-  border-radius: 8px;
-  transform: rotate(45deg) scale(calc(1 + var(--prx-level, 0) * 0.24));
-  box-shadow: 0 6px 18px rgba(35, 131, 226, 0.42);
+.prx-face-disk:active {
+  transform: scale(0.96);
 }
 
-.prx-stage--thinking .prx-prism {
-  background: #191918;
-  animation: prx-prism-turn 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.prx-stage--listening .prx-face-disk {
+  transform: scale(calc(1 + var(--prx-level, 0) * 0.1));
+  box-shadow:
+    0 16px 38px rgba(35, 131, 226, 0.24),
+    0 0 0 2px rgba(35, 131, 226, 0.2);
 }
 
-.prx-prism-inner {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #ffffff;
-  transition: transform 0.25s ease, background-color 0.25s ease;
+/* Emotion-specific living personality motion on the face disk */
+.prx-emotion--happy .prx-face-disk {
+  animation: prx-happy-bob 2.2s ease-in-out infinite;
 }
 
-.prx-stage--typing .prx-prism-inner {
-  background: #60a5fa;
+.prx-emotion--excited .prx-face-disk {
+  animation: prx-excited-bounce 0.9s ease-in-out infinite;
 }
 
-.prx-stage--listening .prx-prism-inner {
-  border-radius: 50%;
-  transform: scale(calc(1 + var(--prx-level, 0) * 0.35));
+.prx-emotion--surprised .prx-face-disk {
+  animation: prx-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.prx-emotion--angry .prx-face-disk {
+  animation: prx-angry-shake 0.42s ease-in-out;
+  box-shadow:
+    0 14px 32px rgba(217, 72, 72, 0.22),
+    0 0 0 2px rgba(217, 72, 72, 0.26);
+}
+
+.prx-emotion--sad .prx-face-disk {
+  animation: prx-sad-droop 3.6s ease-in-out infinite;
+}
+
+.prx-emotion--love .prx-face-disk {
+  box-shadow:
+    0 14px 34px rgba(225, 91, 125, 0.24),
+    0 0 0 2px rgba(244, 114, 182, 0.26);
+  animation: prx-love-float 2.8s ease-in-out infinite;
+}
+
+.prx-emotion--sleepy .prx-face-disk {
+  animation: prx-sleepy-sway 4.4s ease-in-out infinite;
+}
+
+.prx-emotion--confused .prx-face-disk {
+  animation: prx-confused-tilt 2.4s ease-in-out infinite;
+}
+
+@keyframes prx-happy-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes prx-excited-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.04);
+  }
+}
+
+@keyframes prx-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes prx-angry-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes prx-sad-droop {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes prx-love-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes prx-sleepy-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(2px);
+  }
+  50% {
+    transform: rotate(3deg) translateY(4px);
+  }
+}
+
+@keyframes prx-confused-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-5deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Smooth SVG morphing for eyebrows, eyes, mouth, blush */
+.sng-face {
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: visible;
+}
+
+.sng-brow,
+.sng-mouth {
+  transition:
+    d 0.36s cubic-bezier(0.34, 1.36, 0.64, 1),
+    stroke 0.32s ease,
+    transform 0.16s ease-out;
+}
+
+.sng-eye-shape,
+.sng-eye-stroke {
+  transition:
+    cx 0.14s ease-out,
+    cy 0.14s ease-out,
+    rx 0.22s ease,
+    ry 0.22s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease;
+}
+
+.sng-blush {
+  transition: opacity 0.38s ease;
+}
+
+.sng-sparkles {
+  animation: sng-twinkle 1.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes sng-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
 }
 
 @keyframes prx-spin-slow {
@@ -295,24 +438,42 @@
   }
 }
 
-@keyframes prx-prism-turn {
-  0% {
-    transform: rotate(45deg) scale(1);
-  }
-  50% {
-    transform: rotate(135deg) scale(0.92);
-    background: #2383e2;
-  }
-  100% {
-    transform: rotate(225deg) scale(1);
-  }
+/* Minimal Mood Chip + Reply Line */
+.prx-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: min(560px, 90vw);
 }
 
-/* Crisp porcelain caption line */
+.prx-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--d-shadow-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--prx-accent);
+  transition: color 0.3s ease;
+}
+
+.prx-mood-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--prx-accent);
+  transition: background-color 0.3s ease;
+}
+
 .prx-caption {
-  min-height: 22px;
-  max-width: min(520px, 86vw);
-  text-align: center;
   font-size: 13.5px;
   font-weight: 500;
   color: #1f3650;
@@ -322,15 +483,12 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.94);
   border-radius: 999px;
-  padding: 5px 15px;
+  padding: 5px 14px;
+  box-shadow: var(--d-shadow-sm);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: var(--d-shadow-sm);
-}
-
-.prx-caption:empty {
-  display: none;
 }
 
 /* Compact diamond-compass emblem inline on Boss's Calendar follow-up composer */
@@ -364,32 +522,37 @@
 
 @media (max-width: 640px) {
   .prx-instrument {
-    width: 148px;
-    height: 148px;
+    width: 168px;
+    height: 168px;
   }
 
   .prx-ray-arm {
-    height: 70px;
-    margin-top: -70px;
+    height: 80px;
+    margin-top: -80px;
   }
 
   .prx-ring-outer {
-    width: 108px;
-    height: 108px;
+    width: 126px;
+    height: 126px;
   }
 
   .prx-dial {
-    width: 88px;
-    height: 88px;
+    width: 106px;
+    height: 106px;
   }
 
   .prx-tick {
-    transform-origin: center 44px;
+    transform-origin: center 53px;
   }
 
-  .prx-bezel {
-    width: 60px;
-    height: 60px;
+  .prx-face-disk {
+    width: 90px;
+    height: 90px;
+  }
+
+  .sng-face {
+    width: 76px;
+    height: 69px;
   }
 }
 
@@ -398,8 +561,9 @@
   .prx-dial,
   .prx-ray-bar,
   .prx-rays,
-  .prx-prism,
+  .prx-face-disk,
   .prx-shutter-echo,
+  .sng-sparkles,
   .cmp-mini-prism {
     animation: none !important;
   }

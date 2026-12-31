@@ -44,7 +44,32 @@ Parses a user's **text** or **voice** instruction into a structured calendar act
   "time": "All day",
   "tone": "blue",
   "source": "ai",
-  "matchedDate": true
+  "matchedDate": true,
+  "emotion": "happy",
+  "reply": "Marked January 2 as Review Day."
+}
+```
+
+---
+
+### `POST /ai/emotion`
+Detects mood, emotion, or explicit facial reaction commands (`wink`, `happy`, `angry`, `sad`, `surprised`, `love`, `curious`, `thinking`, `sleepy`, `proud`, `confused`, `calm`) for Snegithan's live face modulation.
+
+**Request**
+```json
+{
+  "text": "Be excited!",
+  "inputMode": "text"
+}
+```
+
+**Response (`200 OK`)**
+```json
+{
+  "emotion": "excited",
+  "label": "Excited",
+  "reply": "Energy is high — let’s make it happen!",
+  "isExplicitCommand": true
 }
 ```
 
