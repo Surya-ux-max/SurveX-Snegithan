@@ -160,6 +160,24 @@ export function Dashboard() {
     setCalMonth(month)
   }
 
+  const addManualEvent = (dateKey, title) => {
+    const [y, m, d] = dateKey.split('-').map(Number)
+    const newEvent = {
+      id: `manual-${Date.now()}`,
+      dateKey,
+      year: y,
+      monthIndex: m - 1,
+      day: d,
+      title,
+      time: 'All day',
+      tone: 'blue',
+      source: 'manual',
+    }
+    setEvents((prev) => [...prev, newEvent])
+    createCalendarEvent(newEvent).catch(() => {})
+    skyAudio.playUpdateChime()
+  }
+
   const deleteEvent = (eventId) => {
     setEvents((prev) => prev.filter((ev) => ev.id !== eventId))
     deleteCalendarEventById(eventId).catch(() => {})
@@ -180,6 +198,7 @@ export function Dashboard() {
     events,
     selectedDateKey,
     setSelectedDateKey,
+    addManualEvent,
     deleteEvent,
     liveTarget,
     lastAiUpdate,

@@ -10,6 +10,7 @@ export function CalendarRoute() {
     events,
     selectedDateKey,
     setSelectedDateKey,
+    addManualEvent,
     deleteEvent,
     liveTarget,
     lastAiUpdate,
@@ -27,6 +28,7 @@ export function CalendarRoute() {
       events={events}
       selectedDateKey={selectedDateKey}
       onSelectDateKey={setSelectedDateKey}
+      onAddManualEvent={addManualEvent}
       onDeleteEvent={deleteEvent}
       liveTarget={liveTarget}
       lastAiUpdate={lastAiUpdate}
