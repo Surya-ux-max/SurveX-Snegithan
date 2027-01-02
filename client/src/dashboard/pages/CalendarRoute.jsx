@@ -11,6 +11,7 @@ export function CalendarRoute() {
     selectedDateKey,
     setSelectedDateKey,
     deleteEvent,
+    liveTarget,
     lastAiUpdate,
     dismissToast,
     runAiFlow,
@@ -27,6 +28,7 @@ export function CalendarRoute() {
       selectedDateKey={selectedDateKey}
       onSelectDateKey={setSelectedDateKey}
       onDeleteEvent={deleteEvent}
+      liveTarget={liveTarget}
       lastAiUpdate={lastAiUpdate}
       onDismissToast={dismissToast}
       onSubmitCommand={runAiFlow}

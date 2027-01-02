@@ -10,17 +10,17 @@
   justify-content: center;
   gap: clamp(22px, 3.2vw, 30px);
   padding: clamp(16px, 4vw, 42px) 0;
-  animation: sch-fade-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sch-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes sch-fade-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
   }
 }
 

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { CloudBackground } from '../shared/CloudBackground'
 import { SnegithanMark } from '../shared/BrandIcons'
 import { SoundToggle } from '../shared/SoundToggle'
 import { skyAudio } from '../shared/skyAudio'
 import { Sidebar } from './components/Sidebar'
-import { ProcessingOverlay } from './ProcessingOverlay'
 import {
   clearCalendarDate,
   createCalendarEvent,
@@ -21,11 +20,11 @@ import { INITIAL_CALENDAR_EVENTS, INITIAL_HISTORY } from './utils/initialEvents'
 import './styles/dashboard.css'
 import './styles/scheduler.css'
 import './styles/presence.css'
-import './styles/transition.css'
 import './styles/calendar.css'
 
 export function Dashboard() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -38,9 +37,8 @@ export function Dashboard() {
   const [calMonth, setCalMonth] = useState(0) // January 2027
   const [selectedDateKey, setSelectedDateKey] = useState('2027-01-02')
 
-  const [processing, setProcessing] = useState(false)
-  const [processingStage, setProcessingStage] = useState(0)
-  const [pendingRequest, setPendingRequest] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [liveTarget, setLiveTarget] = useState(null) // { parsed, phase: 'targeting' | 'writing' }
   const [lastAiUpdate, setLastAiUpdate] = useState(null)
 
   const [emotion, setEmotion] = useState('calm')
@@ -57,7 +55,7 @@ export function Dashboard() {
     return () => clearTimers()
   }, [])
 
-  const applyUpdate = async (parsed) => {
+  const commitCalendarUpdate = (parsed) => {
     if (parsed.action === 'remove') {
       setEvents((prev) => prev.filter((ev) => ev.dateKey !== parsed.dateKey))
       clearCalendarDate(parsed.dateKey).catch(() => {})
@@ -77,12 +75,8 @@ export function Dashboard() {
       createCalendarEvent(newEvent).catch(() => {})
     }
 
-    setCalYear(parsed.year)
-    setCalMonth(parsed.monthIndex)
-    setSelectedDateKey(parsed.dateKey)
     setLastAiUpdate(parsed)
     skyAudio.playUpdateChime()
-    navigate('/dashboard/calendar')
   }
 
   const changeEmotion = (nextEmotion, reply = '') => {
@@ -98,7 +92,7 @@ export function Dashboard() {
       defaultYear: 2027,
     })
 
-    // Pure mood / reaction requests stay right on screen & modulate Snegithan's face!
+    // Pure mood / reaction requests stay right on screen & modulate Snegithan's face
     if (detected && isPureEmotionMessage(rawText, parsed)) {
       setEmotion(detected.emotion)
       setReactionReply(detected.reply)
@@ -118,39 +112,41 @@ export function Dashboard() {
 
     if (!parsed) return
 
-    if (detected) {
-      setEmotion(detected.emotion)
-      setReactionReply(detected.reply)
-    } else {
-      setEmotion('happy')
-      setReactionReply('')
-    }
-
     clearTimers()
-    setPendingRequest(parsed)
-    setProcessing(true)
-    setProcessingStage(1)
+    setBusy(true)
     setPromptInput('')
+    setEmotion(detected ? detected.emotion : 'happy')
+    setReactionReply(detected ? detected.reply : '')
     setHistory((prev) => [
       { id: parsed.id, prompt: parsed.raw, dateLabel: parsed.readableDate, inputMode },
       ...prev.slice(0, 11),
     ])
 
+    // Switch straight to Boss's Calendar quickly and smoothly (no blocking modal!)
+    setCalYear(parsed.year)
+    setCalMonth(parsed.monthIndex)
+    setSelectedDateKey(parsed.dateKey)
+    setLastAiUpdate(null)
+    setLiveTarget({ parsed, phase: 'targeting' })
+
+    const alreadyOnCalendar = location.pathname.includes('/calendar')
+    if (!alreadyOnCalendar) {
+      navigate('/dashboard/calendar')
+    }
+
+    // Brief lively beat so user watches the exact target day light up before the event writes itself in
+    const writeDelay = alreadyOnCalendar ? 340 : 460
     const t1 = window.setTimeout(() => {
-      setProcessingStage(2)
-    }, 650)
+      setLiveTarget({ parsed, phase: 'writing' })
+      commitCalendarUpdate(parsed)
+    }, writeDelay)
 
     const t2 = window.setTimeout(() => {
-      setProcessingStage(3)
-    }, 1350)
+      setLiveTarget(null)
+      setBusy(false)
+    }, writeDelay + 480)
 
-    const t3 = window.setTimeout(() => {
-      setProcessing(false)
-      setProcessingStage(0)
-      applyUpdate(parsed)
-    }, 2050)
-
-    timersRef.current = [t1, t2, t3]
+    timersRef.current = [t1, t2]
   }
 
   const handleChangeMonth = (delta) => {
@@ -173,7 +169,7 @@ export function Dashboard() {
     promptInput,
     setPromptInput,
     runAiFlow,
-    processing,
+    processing: busy,
     emotion,
     reactionReply,
     changeEmotion,
@@ -185,6 +181,7 @@ export function Dashboard() {
     selectedDateKey,
     setSelectedDateKey,
     deleteEvent,
+    liveTarget,
     lastAiUpdate,
     dismissToast: () => setLastAiUpdate(null),
   }
@@ -232,12 +229,6 @@ export function Dashboard() {
           <Outlet context={outletContext} />
         </main>
       </div>
-
-      <ProcessingOverlay
-        active={processing}
-        stage={processingStage}
-        parsedRequest={pendingRequest}
-      />
     </div>
   )
 }

@@ -55,6 +55,7 @@ export function BossCalendarView({
   selectedDateKey,
   onSelectDateKey,
   onDeleteEvent,
+  liveTarget,
   lastAiUpdate,
   onDismissToast,
   onSubmitCommand,
@@ -85,8 +86,8 @@ export function BossCalendarView({
     return formatReadableDate(y, m - 1, d)
   }, [selectedDateKey, monthIndex, year])
 
-  const handleFollowUp = (text) => {
-    onSubmitCommand(text)
+  const handleFollowUp = (text, inputMode) => {
+    onSubmitCommand(text, inputMode)
     setFollowUp('')
   }
 
@@ -127,12 +128,23 @@ export function BossCalendarView({
         </div>
       </div>
 
-      {lastAiUpdate ? (
+      {/* Live status pill — appears immediately as the cell updates right in front of Boss */}
+      {liveTarget && liveTarget.phase === 'targeting' ? (
+        <div className="cal-toast cal-toast--live" role="status" aria-live="polite">
+          <div className="cal-toast-main">
+            <span className="cal-live-spinner" aria-hidden="true" />
+            <span>
+              {liveTarget.parsed.action === 'remove' ? 'Clearing' : 'Updating'}{' '}
+              <strong>{liveTarget.parsed.readableDate}</strong>…
+            </span>
+          </div>
+        </div>
+      ) : lastAiUpdate ? (
         <div className="cal-toast" role="status" aria-live="polite">
           <div className="cal-toast-main">
             <span className="cal-toast-tag">
               <SparkleIcon size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-              AI Updated
+              Updated
             </span>
             <span>
               {lastAiUpdate.action === 'remove' ? 'Cleared' : 'Marked'}{' '}
@@ -167,6 +179,10 @@ export function BossCalendarView({
           {cells.map((cell, idx) => {
             const key = toDateKey(cell.year, cell.monthIndex, cell.day)
             const dayEvents = eventsByDate[key] || []
+            const isTargeting =
+              liveTarget &&
+              liveTarget.phase === 'targeting' &&
+              liveTarget.parsed.dateKey === key
             const isAiUpdated = lastAiUpdate && lastAiUpdate.dateKey === key
             const isSelected = selectedDateKey === key
             const isWeekend = idx % 7 === 0 || idx % 7 === 6
@@ -178,8 +194,8 @@ export function BossCalendarView({
                 className={`cal-cell${cell.outside ? ' is-outside' : ''}${
                   isWeekend ? ' is-weekend' : ''
                 }${isSelected ? ' is-selected' : ''}${
-                  isAiUpdated ? ' is-ai-updated' : ''
-                }`}
+                  isTargeting ? ' is-ai-targeting' : ''
+                }${isAiUpdated ? ' is-ai-updated' : ''}`}
                 onClick={() => onSelectDateKey(key)}
                 aria-label={`${formatReadableDate(
                   cell.year,
@@ -187,8 +203,20 @@ export function BossCalendarView({
                   cell.day
                 )}, ${dayEvents.length} events`}
               >
-                <span className="cal-day-num">{cell.day}</span>
+                <div className="cal-cell-head">
+                  <span className="cal-day-num">{cell.day}</span>
+                  {isTargeting ? (
+                    <span className="cal-cell-beacon" aria-hidden="true" />
+                  ) : null}
+                </div>
+
                 <div className="cal-events">
+                  {isTargeting && liveTarget.parsed.action !== 'remove' ? (
+                    <span className="cal-event-skeleton" aria-hidden="true">
+                      <span className="cal-skeleton-bar" />
+                    </span>
+                  ) : null}
+
                   {dayEvents.map((ev) => (
                     <span
                       key={ev.id}
