@@ -23,4 +23,9 @@ export const API_ENDPOINTS = {
   // Prompt History
   HISTORY_LIST: '/scheduler/history', // GET    recent scheduler prompts
   HISTORY_CREATE: '/scheduler/history', // POST  save executed prompt
+
+  // Workout Coach
+  WORKOUT_ROUTINES: '/workout/routines',                 // GET    all routines + exercises
+  WORKOUT_EXERCISE_CREATE: '/workout/exercises',         // POST   { routineId, name, target }
+  WORKOUT_EXERCISE_BY_ID: (id) => `/workout/exercises/${id}`, // PATCH / DELETE
 }

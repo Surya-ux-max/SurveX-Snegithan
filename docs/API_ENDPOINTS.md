@@ -115,3 +115,14 @@ Streams live AI orb states (`thinking` → `routing` → `updated`) and assistan
 | --- | --- | --- | --- |
 | `GET` | `/scheduler/history` | List recent prompts | Returns `[{ id, prompt, dateLabel, inputMode, createdAt }]` |
 | `POST` | `/scheduler/history` | Save executed prompt | `{ prompt, dateLabel, inputMode }` |
+
+---
+
+## 4. Workout Endpoints
+
+| Method | Path | Purpose | Payload |
+| --- | --- | --- | --- |
+| `GET` | `/workout/routines` | Fetch routines & exercises | Returns `[{ id, label, focus, exercises }]` |
+| `POST` | `/workout/exercises` | Add an exercise | `{ routineId, name, target }` |
+| `PATCH` | `/workout/exercises/:id` | Toggle/update exercise | `{ done, name, target }` |
+| `DELETE` | `/workout/exercises/:id` | Remove an exercise | `204 No Content` |

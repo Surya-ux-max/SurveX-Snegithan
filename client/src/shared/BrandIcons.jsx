@@ -166,3 +166,13 @@ export function CloseIcon(props) {
     </IconBase>
   )
 }
+
+export function DumbbellIcon(props) {
+  return (
+    <IconBase {...props}>
+      <path d="M6.5 8v8M17.5 8v8" />
+      <path d="M3.5 10v4M20.5 10v4" />
+      <path d="M6.5 12h11" />
+    </IconBase>
+  )
+}

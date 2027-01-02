@@ -3,6 +3,7 @@ import {
   CalendarIcon,
   ClockIcon,
   CloseIcon,
+  DumbbellIcon,
   HomeIcon,
   PlusIcon,
   SidebarToggleIcon,
@@ -115,6 +116,16 @@ export function Sidebar({
                 <span className="dash-nav-badge">{eventCount}</span>
               </>
             ) : null}
+          </NavLink>
+
+          <NavLink
+            to="/dashboard/workout"
+            onClick={onCloseMobile}
+            className={({ isActive }) => `dash-nav-item${isActive ? ' is-active' : ''}`}
+            title="Workout"
+          >
+            <DumbbellIcon size={17} />
+            {showLabels ? <span>Workout</span> : null}
           </NavLink>
         </nav>
 
